@@ -5,10 +5,14 @@ export const WHATSAPP_DIRECT_URL = `https://wa.me/${WHATSAPP_INTERNATIONAL_NUMBE
   'السلام عليكم، عايز أستفسر عن بطولات SCORE في الفيوم.',
 )}`;
 
+// الموقع بيتنشر على /score/ مش على الجذر، فأي مسار يبدأ بـ / هيروح لـ github.io/ مباشرة ويرجع 404.
+// BASE_URL بيخلي المسار يشتغل في التطوير وعلى GitHub Pages.
+const ASSETS_BASE = `${import.meta.env.BASE_URL}src/assets/images/`;
+
 export const BILLIARDS_IMAGES = {
-  heroEightBall: '/src/assets/images/billiards_hero_eightball_1796297254883.jpg',
-  breakTable: '/src/assets/images/billiards_break_table_1796297254800.jpg',
-  chalkCue: '/src/assets/images/billiards_chalk_cue_1796297255914.jpg',
+  heroEightBall: `${ASSETS_BASE}billiards_hero_eightball_1796297254883.jpg`,
+  breakTable: `${ASSETS_BASE}billiards_break_table_1796297254800.jpg`,
+  chalkCue: `${ASSETS_BASE}billiards_chalk_cue_1796297255914.jpg`,
 } as const;
 
 export const GAME_CATEGORIES = [

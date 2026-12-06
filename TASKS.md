@@ -24,6 +24,7 @@
 - زرار «الدخول بجوجل» في مودال الدخول (`AuthModal.tsx`) — **محتاج تفعيل Google provider من Supabase** (حاليًا بيرجع 400: provider is not enabled).
 - مودال بروفايل بعد الدخول (`ProfileGate.tsx` + `lib/userProfile.ts`): الاسم الكامل + رقم التليفون + الإيميل، بيتحفظوا في `user_profiles` (update ثم insert). التحقق من الرقم بيستخدم نفس `normalizeDigits`.
 - ملاحظة لـ Muse: `user_profiles` مفيهاش `updated_at` ولا `avatar_url` — الكود شغال من غيرهم، بس لو هنضيف صورة بروفايل نحتاجهم.
+- صور البلياردو كانت بترجع 404 على الموقع المنشور: المسارات كانت `/src/assets/images/...` (مسار مطلق بيتجاهل إن الموقع على `/score/`). اتصلحت باستخدام `import.meta.env.BASE_URL` — الصور بقت بتحمّل.
 
 ### مشاكل محتاجة Muse (اتأكدت منها فعليًا — التفاصيل في issue #1)
 - `registrations` مفتوحة للـ anon: قراءة (بما فيها `whatsapp`)، وإدخال/تعديل/حذف. لازم RLS + policies.
