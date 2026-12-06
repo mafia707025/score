@@ -37,6 +37,8 @@
     color: #0F172A;
     color-scheme: light;
     scroll-behavior: smooth;
+    /* يمنع الهيدر الثابت من تغطية أول القسم عند الانتقال بالروابط */
+    scroll-padding-top: 5.5rem;
   }
 
   html.dark {

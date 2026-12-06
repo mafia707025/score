@@ -350,7 +350,11 @@ export function RegistrationSection({
                   <button
                     type="submit"
                     disabled={!canRegister || submitting}
-                    className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#F5B041] px-6 py-3 text-base font-extrabold text-[#0B0D10] transition-colors hover:bg-[#E5A032] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-[#788294]"
+                    className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-extrabold transition-colors ${
+                      canRegister && !submitting
+                        ? 'bg-[#F5B041] text-[#111827] hover:bg-[#E5A032]'
+                        : 'cursor-not-allowed bg-[#EEF2F7] text-[#94A3B8] dark:bg-[#232A33] dark:text-[#8A94A3]'
+                    }`}
                   >
                     {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                     <span>

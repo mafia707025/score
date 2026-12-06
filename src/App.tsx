@@ -5,6 +5,7 @@ import { HallOfFameSection } from './components/HallOfFameSection';
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
 import { PlayersListSection } from './components/PlayersListSection';
+import { ProfileGate } from './components/ProfileGate';
 import { RegistrationSection } from './components/RegistrationSection';
 import { TodaysMatchesSection } from './components/TodaysMatchesSection';
 import { UpcomingTournamentsSection } from './components/UpcomingTournamentsSection';
@@ -167,6 +168,8 @@ export default function App() {
       </main>
 
       <Footer onNavigateSection={navigateToSection} />
+
+      <ProfileGate />
     </div>
   );
 }

@@ -14,12 +14,17 @@ interface BracketSectionProps {
 
 type BracketRegion = 'q1' | 'q2' | 'q3' | 'q4' | 'finals';
 
-const REGION_TABS: { id: BracketRegion; label: string; subtitle: string }[] = [
-  { id: 'q1', label: 'الربع الأول (م1–م8)', subtitle: 'من دور الـ 64 لحد ربع النهائي 1' },
-  { id: 'q2', label: 'الربع الثاني (م9–م16)', subtitle: 'من دور الـ 64 لحد ربع النهائي 2' },
-  { id: 'q3', label: 'الربع الثالث (م17–م24)', subtitle: 'من دور الـ 64 لحد ربع النهائي 3' },
-  { id: 'q4', label: 'الربع الرابع (م25–م32)', subtitle: 'من دور الـ 64 لحد ربع النهائي 4' },
-  { id: 'finals', label: 'الأدوار النهائية (الـ 16 ← النهائي)', subtitle: 'من دور الـ 16 لحد النهائي' },
+const REGION_TABS: { id: BracketRegion; label: string; range: string; subtitle: string }[] = [
+  { id: 'q1', label: 'الربع الأول', range: 'م1–م8', subtitle: 'من دور الـ 64 لحد ربع النهائي 1' },
+  { id: 'q2', label: 'الربع الثاني', range: 'م9–م16', subtitle: 'من دور الـ 64 لحد ربع النهائي 2' },
+  { id: 'q3', label: 'الربع الثالث', range: 'م17–م24', subtitle: 'من دور الـ 64 لحد ربع النهائي 3' },
+  { id: 'q4', label: 'الربع الرابع', range: 'م25–م32', subtitle: 'من دور الـ 64 لحد ربع النهائي 4' },
+  {
+    id: 'finals',
+    label: 'الأدوار النهائية',
+    range: 'الـ 16 ← النهائي',
+    subtitle: 'من دور الـ 16 لحد النهائي',
+  },
 ];
 
 interface MatchCardProps {
@@ -164,7 +169,7 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-3 overflow-hidden rounded-xl border border-white/10 bg-[#13161B] sm:grid-cols-6">
+        <div className="mt-6 grid grid-cols-2 overflow-hidden rounded-xl border border-white/10 bg-[#13161B] sm:grid-cols-3 lg:grid-cols-6">
           {BRACKET_ROUNDS.map((round) => {
             const populatedCount = fullBracket[round.key].filter((s) => s.match !== null).length;
             return (
@@ -209,13 +214,14 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveRegion(tab.id)}
-                className={`min-h-[42px] rounded-lg px-3.5 py-2 text-xs font-extrabold whitespace-nowrap shrink-0 ${
+                className={`min-h-[42px] rounded-lg px-3 py-2 text-xs font-extrabold whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'bg-[#F5B041] text-[#0B0D10]'
                     : 'text-[#B8C2D1] hover:bg-white/5 hover:text-white'
                 }`}
               >
                 {tab.label}
+                <span className="hidden sm:inline"> ({tab.range})</span>
               </button>
             );
           })}
