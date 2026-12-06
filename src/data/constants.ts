@@ -1,0 +1,50 @@
+export const VODAFONE_CASH_NUMBER = '01060291032';
+export const WHATSAPP_INTERNATIONAL_NUMBER = '201060291032';
+
+export const WHATSAPP_DIRECT_URL = `https://wa.me/${WHATSAPP_INTERNATIONAL_NUMBER}?text=${encodeURIComponent(
+  'السلام عليكم، عايز أستفسر عن بطولات SCORE في الفيوم.',
+)}`;
+
+export const BILLIARDS_IMAGES = {
+  heroEightBall: '/src/assets/images/billiards_hero_eightball_1796297254883.jpg',
+  breakTable: '/src/assets/images/billiards_break_table_1796297254800.jpg',
+  chalkCue: '/src/assets/images/billiards_chalk_cue_1796297255914.jpg',
+} as const;
+
+export const GAME_CATEGORIES = [
+  { id: 'billiards', label: 'بلياردو', unitLabel: 'لاعب' },
+  { id: 'playstation', label: 'بلايستيشن', unitLabel: 'لاعب' },
+] as const;
+
+export const TOURNAMENT_STATUS_LABELS = {
+  open: 'التسجيل مفتوح',
+  full: 'اكتمل العدد',
+  finished: 'انتهت البطولة',
+} as const;
+
+export const REGISTRATION_STATUS_LABELS = {
+  confirmed: 'مؤكد',
+  pending: 'مستني التأكيد',
+  cancelled: 'ملغي',
+} as const;
+
+export const CHAMPIONSHIP_RULES = [
+  {
+    number: '01',
+    title: 'الحضور قبل الميعاد بـ 15 دقيقة',
+    description:
+      'لازم كل لاعب يكون موجود في المكان قبل ميعاد ماتشه بربع ساعة على الأقل عشان يسجّل حضوره.',
+  },
+  {
+    number: '02',
+    title: 'تأكيد الحجز بالتحويل خلال 30 دقيقة',
+    description:
+      'مكانك بيكون محجوز لمدة نص ساعة بعد التسجيل لحد ما تبعت صورة التحويل على واتساب ويتأكد من الإدارة.',
+  },
+  {
+    number: '03',
+    title: 'نظام خروج المغلوب',
+    description:
+      'كل الماتشات بتتلعب بنظام خروج المغلوب المباشر حسب القرعة الرسمية لحد الماتش النهائي وتحديد البطل.',
+  },
+] as const;
