@@ -321,6 +321,27 @@ html:not(.dark) .card-hover:hover {
   display: none;
 }
 
+/* تظليل على طرفي شريط التنقل العلوي — يبيّن إن فيه أقسام تانية بالتمرير.
+   inset-inline-start/end عشان يشتغل صح في RTL (البداية يمين) والفاتح/الداكن
+   عن طريق var(--color-surface). */
+.nav-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+}
+
+.nav-fade-start {
+  inset-inline-start: 0;
+  background: linear-gradient(to left, var(--color-surface) 0%, transparent 100%);
+}
+
+.nav-fade-end {
+  inset-inline-end: 0;
+  background: linear-gradient(to right, var(--color-surface) 0%, transparent 100%);
+}
+
 /* شارة ذهبية صغيرة */
 .pill-gold {
   display: inline-flex;

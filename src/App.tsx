@@ -320,7 +320,7 @@ export default function App() {
               onCashoutRequested={() => void loadAccount(user)}
             />
           ) : (
-            <section id="balance" className="scroll-mt-32 py-10 sm:py-14">
+            <section id="balance" className="scroll-mt-[104px] py-10 sm:py-14">
               <div className="mx-auto max-w-5xl px-4 sm:px-6">
                 <p className="eyebrow text-xs font-extrabold tracking-wide text-gold-dark">رصيدي</p>
                 <h2 className="font-display mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
