@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Loader2, LogIn, UserRound, Wallet } from 'lucide-react';
+import { CheckCircle2, Clock, Loader2, LogIn, UserRound, Wallet } from 'lucide-react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
-import { WHATSAPP_DIRECT_URL } from '../data/constants';
+import { BALANCE_BOOKING_ENABLED, WHATSAPP_DIRECT_URL } from '../data/constants';
 import type { TournamentItem } from '../types';
 import {
   isProfileComplete,
@@ -93,55 +93,38 @@ export function BookingSection({
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <p className="text-xs font-extrabold tracking-wide text-[#A86F0C]">الحجز</p>
         <h2 className="font-display mt-1 text-2xl font-extrabold text-[#0F172A] sm:text-3xl">
-          احجز مكانك من رصيدك
+          احجز مكانك
         </h2>
 
-        <div className="card mt-6 p-5 sm:p-6">
-          {!loggedIn ? (
-            <div className="flex flex-col items-start gap-3">
-              <p className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-                <LogIn className="h-4 w-4 text-[#F5B041]" aria-hidden="true" />
-                لازم تسجّل دخول الأول عشان تحجز.
-              </p>
-              <p className="text-sm text-[#5C6B7F]">
-                دخولك بحساب جوجل بيعمل لك بروفايل ورصيد باسمك، والحجز بيتخصم منه على طول.
-              </p>
-              <button type="button" onClick={onSignIn} className="btn-gold px-5 text-sm">
-                سجّل دخول
-              </button>
+        {!BALANCE_BOOKING_ENABLED ? (
+          <div className="card mt-6 p-5 sm:p-6">
+            <div className="flex items-start gap-3 rounded-xl bg-[rgba(245,176,65,0.10)] p-4">
+              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#A86F0C]" aria-hidden="true" />
+              <div>
+                <p className="text-sm font-extrabold text-[#0F172A]">
+                  الحجز أونلاين لسه بيتفعّل
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-[#5C6B7F]">
+                  دلوقتي مفيش أي خصم من رصيدك ولا أي حجز بيتأكد من الموقع. لحد ما يشتغل، احجز معانا
+                  على واتساب والإدارة بتأكد مكانك.
+                </p>
+              </div>
             </div>
-          ) : !profileReady ? (
-            <div className="flex flex-col items-start gap-3">
-              <p className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-                <UserRound className="h-4 w-4 text-[#F5B041]" aria-hidden="true" />
-                كمّل بياناتك الأول (الاسم والموبايل) وبعدها تقدر تحجز.
-              </p>
-              <button type="button" onClick={onCompleteProfile} className="btn-gold px-5 text-sm">
-                كمّل بياناتك
-              </button>
-            </div>
-          ) : !current ? (
-            <p className="text-sm font-bold text-[#5C6B7F]">مفيش بطولات متاحة للحجز دلوقتي.</p>
-          ) : (
-            <div className="space-y-4">
-              {openTournaments.length > 1 && (
-                <label className="block">
-                  <span className="text-xs font-extrabold text-[#5C6B7F]">البطولة</span>
-                  <select
-                    value={current.id}
-                    onChange={(e) => onSelectTournament(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-[#E3E9F1] bg-white px-3 py-3 text-sm font-bold text-[#0F172A]"
-                  >
-                    {openTournaments.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.title}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
 
-              <div className="rounded-xl bg-[#F6F8FB] p-4">
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <a href={WHATSAPP_DIRECT_URL} target="_blank" rel="noreferrer" className="btn-gold text-sm">
+                احجز على واتساب
+              </a>
+              {!loggedIn && (
+                <button type="button" onClick={onSignIn} className="btn-ghost text-sm">
+                  <LogIn className="h-4 w-4" aria-hidden="true" />
+                  سجّل دخول (اختياري)
+                </button>
+              )}
+            </div>
+
+            {loggedIn && current && (
+              <div className="mt-4 rounded-xl bg-[#F6F8FB] p-4">
                 <p className="font-display text-base font-extrabold text-[#0F172A]">{current.title}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-[#5C6B7F] tabular-nums">
                   <span>الاشتراك: {fee} جنيه</span>
@@ -150,69 +133,131 @@ export function BookingSection({
                     رصيدك: {balance === null ? '—' : `${balance} جنيه`}
                   </span>
                 </div>
-              </div>
-
-              <label className="block">
-                <span className="text-xs font-extrabold text-[#5C6B7F]">الاسم في القرعة</span>
-                <input
-                  type="text"
-                  value={teamName}
-                  onChange={(e) => setTeamName(e.target.value)}
-                  placeholder="اسمك زي ما تحب يظهر"
-                  className="mt-1.5 w-full rounded-xl border border-[#E3E9F1] bg-white px-3 py-3 text-sm font-bold text-[#0F172A] placeholder:font-normal placeholder:text-[#93A1B3]"
-                />
-              </label>
-
-              {!canAfford && (
-                <p className="rounded-xl bg-[#FDEEEE] px-4 py-3 text-sm font-bold text-[#D64545]">
-                  رصيدك مش كافي — اشحن رصيدك من الإدارة أو وكيل الشحن.
-                </p>
-              )}
-
-              {error && (
-                <div className="rounded-xl bg-[#FDEEEE] px-4 py-3 text-sm font-bold text-[#D64545]">
-                  <p>{error}</p>
-                  <a
-                    href={WHATSAPP_DIRECT_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-1 inline-block underline"
-                  >
-                    كلّمنا على واتساب
-                  </a>
-                </div>
-              )}
-
-              {done && (
-                <div className="rounded-xl border border-[rgba(245,176,65,0.4)] bg-[rgba(245,176,65,0.10)] p-4">
-                  <p className="inline-flex items-center gap-2 font-display text-base font-extrabold text-[#0F172A]">
-                    <CheckCircle2 className="h-5 w-5 text-[#1F8A5B]" aria-hidden="true" />
-                    تم حجز مكانك في {done.tournament}
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-[#5C6B7F] tabular-nums">
-                    رصيدك بعد الحجز: {done.newBalance === null ? '—' : `${done.newBalance} جنيه`}
-                  </p>
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={() => void handleBook()}
-                disabled={submitting || !canAfford}
-                className="btn-gold w-full text-sm sm:w-auto"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    بنحجز...
-                  </>
-                ) : (
-                  `احجز واخصم ${fee} جنيه`
+                {!profileReady && (
+                  <button type="button" onClick={onCompleteProfile} className="btn-ghost mt-3 text-xs">
+                    <UserRound className="h-4 w-4" aria-hidden="true" />
+                    كمّل بياناتك
+                  </button>
                 )}
-              </button>
-            </div>
-          )}
-        </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="card mt-6 p-5 sm:p-6">
+            {!loggedIn ? (
+              <div className="flex flex-col items-start gap-3">
+                <p className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                  <LogIn className="h-4 w-4 text-[#F5B041]" aria-hidden="true" />
+                  لازم تسجّل دخول الأول عشان تحجز.
+                </p>
+                <button type="button" onClick={onSignIn} className="btn-gold px-5 text-sm">
+                  سجّل دخول
+                </button>
+              </div>
+            ) : !profileReady ? (
+              <div className="flex flex-col items-start gap-3">
+                <p className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                  <UserRound className="h-4 w-4 text-[#F5B041]" aria-hidden="true" />
+                  كمّل بياناتك الأول (الاسم والموبايل) وبعدها تقدر تحجز.
+                </p>
+                <button type="button" onClick={onCompleteProfile} className="btn-gold px-5 text-sm">
+                  كمّل بياناتك
+                </button>
+              </div>
+            ) : !current ? (
+              <p className="text-sm font-bold text-[#5C6B7F]">مفيش بطولات متاحة للحجز دلوقتي.</p>
+            ) : (
+              <div className="space-y-4">
+                {openTournaments.length > 1 && (
+                  <label className="block">
+                    <span className="text-xs font-extrabold text-[#5C6B7F]">البطولة</span>
+                    <select
+                      value={current.id}
+                      onChange={(e) => onSelectTournament(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-[#E3E9F1] bg-white px-3 py-3 text-sm font-bold text-[#0F172A]"
+                    >
+                      {openTournaments.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
+                <div className="rounded-xl bg-[#F6F8FB] p-4">
+                  <p className="font-display text-base font-extrabold text-[#0F172A]">{current.title}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-[#5C6B7F] tabular-nums">
+                    <span>الاشتراك: {fee} جنيه</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Wallet className="h-3.5 w-3.5 text-[#F5B041]" aria-hidden="true" />
+                      رصيدك: {balance === null ? '—' : `${balance} جنيه`}
+                    </span>
+                  </div>
+                </div>
+
+                <label className="block">
+                  <span className="text-xs font-extrabold text-[#5C6B7F]">الاسم في القرعة</span>
+                  <input
+                    type="text"
+                    value={teamName}
+                    onChange={(e) => setTeamName(e.target.value)}
+                    placeholder="اسمك زي ما تحب يظهر"
+                    className="mt-1.5 w-full rounded-xl border border-[#E3E9F1] bg-white px-3 py-3 text-sm font-bold text-[#0F172A] placeholder:font-normal placeholder:text-[#93A1B3]"
+                  />
+                </label>
+
+                {!canAfford && (
+                  <p className="rounded-xl bg-[#FDEEEE] px-4 py-3 text-sm font-bold text-[#D64545]">
+                    رصيدك مش كافي — اشحن رصيدك من الإدارة أو وكيل الشحن.
+                  </p>
+                )}
+
+                {error && (
+                  <div className="rounded-xl bg-[#FDEEEE] px-4 py-3 text-sm font-bold text-[#D64545]">
+                    <p>{error}</p>
+                    <a
+                      href={WHATSAPP_DIRECT_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 inline-block underline"
+                    >
+                      كلّمنا على واتساب
+                    </a>
+                  </div>
+                )}
+
+                {done && (
+                  <div className="rounded-xl border border-[rgba(245,176,65,0.4)] bg-[rgba(245,176,65,0.10)] p-4">
+                    <p className="inline-flex items-center gap-2 font-display text-base font-extrabold text-[#0F172A]">
+                      <CheckCircle2 className="h-5 w-5 text-[#1F8A5B]" aria-hidden="true" />
+                      تم حجز مكانك في {done.tournament}
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-[#5C6B7F] tabular-nums">
+                      رصيدك بعد الحجز: {done.newBalance === null ? '—' : `${done.newBalance} جنيه`}
+                    </p>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => void handleBook()}
+                  disabled={submitting || !canAfford}
+                  className="btn-gold w-full text-sm sm:w-auto"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      بنحجز...
+                    </>
+                  ) : (
+                    `احجز واخصم ${fee} جنيه`
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );
