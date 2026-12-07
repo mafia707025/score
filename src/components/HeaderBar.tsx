@@ -46,8 +46,8 @@ export function HeaderBar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-surface/95 backdrop-blur-md">
-      {/* الصف الأول: الشعار + الإجراءات — 52px بس عشان البار مياكلش الشاشة */}
-      <div className="mx-auto flex h-[52px] max-w-5xl items-center justify-between gap-1.5 px-3 sm:px-6 lg:h-14">
+      {/* الصف الأول: الشعار + الإجراءات — 48px: الأزرار 44px زي ما المفروض للمس، والبار كله لسه 94px */}
+      <div className="mx-auto flex h-12 max-w-5xl items-center justify-between gap-1.5 px-3 sm:px-6 lg:h-14">
         <a href="#/tournaments" className="flex min-w-0 shrink-0 items-center" aria-label="MuRex">
           <MuRexLogo compact />
         </a>
@@ -61,8 +61,8 @@ export function HeaderBar({
               onClick={() => onNavigate(link.id)}
               className={
                 link.id === activeRoute
-                  ? 'rounded-full bg-gold px-3 py-2 text-sm font-extrabold text-gold-ink shadow-[0_2px_8px_rgba(245,176,65,0.35)] transition-all hover:-translate-y-px'
-                  : 'rounded-full bg-surface-2/70 px-3 py-2 text-sm font-bold text-muted transition-all hover:-translate-y-px hover:bg-surface-2 hover:text-ink'
+                  ? 'inline-flex min-h-[44px] items-center rounded-full bg-gold px-3 text-sm font-extrabold text-gold-ink shadow-[0_2px_8px_rgba(245,176,65,0.35)] transition-all hover:-translate-y-px'
+                  : 'inline-flex min-h-[44px] items-center rounded-full bg-surface-2/70 px-3 text-sm font-bold text-muted transition-all hover:-translate-y-px hover:bg-surface-2 hover:text-ink'
               }
             >
               {link.label}
@@ -75,7 +75,7 @@ export function HeaderBar({
             type="button"
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'بدّل للوضع الفاتح' : 'بدّل للوضع الداكن'}
-            className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:border-gold hover:text-gold-dark"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:border-gold hover:text-gold-dark"
           >
             {theme === 'dark' ? <Sun className="h-[18px] w-[18px]" aria-hidden="true" /> : <Moon className="h-[18px] w-[18px]" aria-hidden="true" />}
           </button>
@@ -91,7 +91,7 @@ export function HeaderBar({
               <button
                 type="button"
                 onClick={() => onNavigate('balance')}
-                className="inline-flex min-h-[36px] max-w-[96px] items-center gap-1 rounded-full bg-gold/15 px-2 text-xs font-extrabold text-gold-dark tabular-nums transition-all hover:-translate-y-px hover:bg-gold/25"
+                className="inline-flex min-h-[44px] max-w-[96px] items-center gap-1 rounded-full bg-gold/15 px-2 text-xs font-extrabold text-gold-dark tabular-nums transition-all hover:-translate-y-px hover:bg-gold/25"
                 aria-label={balance === null ? 'رصيدي' : `رصيدي: ${formatCoins(balance)}`}
               >
                 <Wallet className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -100,7 +100,7 @@ export function HeaderBar({
               <button
                 type="button"
                 onClick={() => onNavigate('profile')}
-                className="hidden max-w-[120px] items-center gap-1.5 truncate rounded-full border border-hairline px-3 py-2 text-xs font-extrabold text-ink transition-colors hover:border-gold sm:inline-flex"
+                className="hidden max-w-[120px] min-h-[44px] items-center gap-1.5 truncate rounded-full border border-hairline px-3 text-xs font-extrabold text-ink transition-colors hover:border-gold sm:inline-flex"
                 aria-label="بروفايلي"
               >
                 <User className="h-4 w-4 shrink-0 text-gold-dark" aria-hidden="true" />
@@ -110,13 +110,13 @@ export function HeaderBar({
                 type="button"
                 onClick={onSignOut}
                 aria-label="تسجيل الخروج"
-                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:border-gold hover:text-gold-dark"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:border-gold hover:text-gold-dark"
               >
                 <LogOut className="h-4.5 w-4.5" aria-hidden="true" />
               </button>
             </>
           ) : (
-            <button type="button" onClick={onSignIn} className="btn-gold min-h-[36px] px-4 text-sm">
+            <button type="button" onClick={onSignIn} className="btn-gold px-4 text-sm">
               <User className="h-4 w-4" aria-hidden="true" />
               <span>دخول</span>
             </button>
@@ -124,11 +124,12 @@ export function HeaderBar({
         </div>
       </div>
 
-      {/* شريط تنقل علوي نحيف (40px) — segmented control حقيقي: كل الأقسام شكلها أزرار،
-          والنشطة دهبية، مع تظليل على الطرفين يبيّن إن فيه أقسام تانية بالتمرير */}
+      {/* شريط تنقل علوي نحيف (44px) — segmented control حقيقي: كل الأقسام شكلها أزرار،
+          والنشطة دهبية، مع تظليل على الطرفين يبيّن إن فيه أقسام تانية بالتمرير.
+          الأزرار 44px للمس (py-0 عشان البار كله يفضل 94px) */}
       <nav aria-label="أقسام الموقع" className="border-t border-hairline/60 lg:hidden">
         <div className="relative mx-auto max-w-5xl">
-          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-3 py-1">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-3">
             {ROUTES.map((link) => {
               const isActive = link.id === activeRoute;
               return (
@@ -138,7 +139,7 @@ export function HeaderBar({
                   href={routeHref(link.id)}
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => onNavigate(link.id)}
-                  className={`flex min-h-[32px] shrink-0 items-center whitespace-nowrap rounded-full px-3 text-xs font-extrabold transition-all active:scale-95 ${
+                  className={`flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full px-3 text-xs font-extrabold transition-all active:scale-95 ${
                     isActive
                       ? 'bg-gold text-gold-ink shadow-[0_2px_10px_rgba(245,176,65,0.4)]'
                       : 'bg-surface-2/70 text-muted hover:bg-surface-2 hover:text-ink'
