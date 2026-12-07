@@ -36,6 +36,8 @@ export function BalanceSection({
   const [selectedPkg, setSelectedPkg] = useState<number | null>(null);
 
   const balance = profile?.balance ?? 0;
+  // الرصيد المجهول بيتعرض «—» مش 0 — القاعدة المشتركة في lib/balanceGuard
+  const balanceKnown = profile?.balance != null;
   const coinsNum = Number(coins) || 0;
   const egp = cashoutEgp(coinsNum);
   const cashNumberValid = isValidCashNumber(cashNumber);
@@ -92,7 +94,7 @@ export function BalanceSection({
               <div>
                 <p className="text-xs font-bold text-muted">رصيدك الحالي</p>
                 <p className="font-brand text-3xl font-extrabold tabular-nums text-ink">
-                  {formatCoins(balance)}
+                  {balanceKnown ? formatCoins(balance) : '—'}
                 </p>
               </div>
             </div>
