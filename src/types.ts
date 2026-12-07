@@ -1,4 +1,4 @@
-export type GameCategory = 'billiards' | 'playstation';
+export type GameCategory = 'fc-mobile' | 'pool';
 
 export type GameFilter = 'all' | GameCategory;
 

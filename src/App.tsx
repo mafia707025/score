@@ -8,13 +8,30 @@ import { Footer } from './components/Footer';
 import { HeaderBar } from './components/HeaderBar';
 import { MyProgressSection } from './components/MyProgressSection';
 import { ProfileModal } from './components/ProfileModal';
+import { ProfileSection } from './components/ProfileSection';
+import { StoreSection } from './components/StoreSection';
 import { TournamentsSection } from './components/TournamentsSection';
-import { fetchMyProfile, fetchMyTransactions, type BalanceTransaction, type MyProfile } from './lib/playerApi';
+import {
+  fetchMyCashouts,
+  fetchMyNotifications,
+  fetchMyOrders,
+  fetchMyProfile,
+  fetchMyTransactions,
+  fetchStoreItems,
+  type AppNotification,
+  type BalanceTransaction,
+  type CashoutRequest,
+  type MyProfile,
+  type StoreItem,
+  type StoreOrder,
+} from './lib/playerApi';
 import { fetchSiteData } from './lib/siteData';
 import { supabase } from './lib/supabase';
+import { useTheme } from './lib/theme';
 import type { GameFilter, TournamentItem, TournamentMatch } from './types';
 
 export default function App() {
+  const { theme, toggleTheme } = useTheme();
   const [tournaments, setTournaments] = useState<TournamentItem[]>([]);
   const [matches, setMatches] = useState<TournamentMatch[]>([]);
   const [spotsKnown, setSpotsKnown] = useState(true);
@@ -25,6 +42,13 @@ export default function App() {
   const [profile, setProfile] = useState<MyProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [transactions, setTransactions] = useState<BalanceTransaction[]>([]);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [storeItems, setStoreItems] = useState<StoreItem[]>([]);
+  const [storeLoading, setStoreLoading] = useState(true);
+  const [orders, setOrders] = useState<StoreOrder[]>([]);
+  const [cashouts, setCashouts] = useState<CashoutRequest[]>([]);
+  const [myTournaments, setMyTournaments] = useState<TournamentItem[]>([]);
 
   const [authOpen, setAuthOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -46,30 +70,96 @@ export default function App() {
     }
   }, []);
 
+  const loadStore = useCallback(async () => {
+    setStoreLoading(true);
+    try {
+      setStoreItems(await fetchStoreItems());
+    } finally {
+      setStoreLoading(false);
+    }
+  }, []);
+
+  const loadNotifications = useCallback(async (nextUser: SupabaseUser | null) => {
+    if (!nextUser) {
+      setNotifications([]);
+      return;
+    }
+    setNotificationsLoading(true);
+    try {
+      setNotifications(await fetchMyNotifications(30));
+    } finally {
+      setNotificationsLoading(false);
+    }
+  }, []);
+
   const loadAccount = useCallback(async (nextUser: SupabaseUser | null) => {
     if (!nextUser) {
       setProfile(null);
       setTransactions([]);
+      setOrders([]);
+      setCashouts([]);
+      setMyTournaments([]);
       return;
     }
     setProfileLoading(true);
     try {
-      const [nextProfile, nextTransactions] = await Promise.all([
+      const [nextProfile, nextTransactions, nextOrders, nextCashouts] = await Promise.all([
         fetchMyProfile(nextUser.id),
         fetchMyTransactions(),
+        fetchMyOrders(),
+        fetchMyCashouts(),
       ]);
       setProfile(nextProfile);
       setTransactions(nextTransactions);
+      setOrders(nextOrders);
+      setCashouts(nextCashouts);
     } catch {
       setProfile(null);
       setTransactions([]);
+      setOrders([]);
+      setCashouts([]);
     } finally {
       setProfileLoading(false);
     }
   }, []);
 
+  // بطولاتي: التسجيلات بتتسجل باسم اللاعب داخل اللعبة (captain_name)
+  // وهو عمود عام آمن — بنطابقه مع اسم اللعبة أو الاسم الكامل.
+  const loadMyTournaments = useCallback(
+    async (nextProfile: MyProfile | null, allTournaments: TournamentItem[]) => {
+      if (!nextProfile) {
+        setMyTournaments([]);
+        return;
+      }
+      const names = [nextProfile.gameHandle, nextProfile.fullName].filter(
+        (n): n is string => Boolean(n && n.trim()),
+      );
+      if (names.length === 0) {
+        setMyTournaments([]);
+        return;
+      }
+      try {
+        const { data, error } = await supabase
+          .from('registrations')
+          .select('tournament_id')
+          .in('captain_name', names)
+          .neq('payment_status', 'cancelled');
+        if (error || !data) {
+          setMyTournaments([]);
+          return;
+        }
+        const ids = new Set((data as { tournament_id: string }[]).map((r) => String(r.tournament_id)));
+        setMyTournaments(allTournaments.filter((t) => ids.has(t.id)));
+      } catch {
+        setMyTournaments([]);
+      }
+    },
+    [],
+  );
+
   useEffect(() => {
     void loadSite(true);
+    void loadStore();
 
     const channel = supabase
       .channel('score-live-sync')
@@ -84,7 +174,28 @@ export default function App() {
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [loadSite]);
+  }, [loadSite, loadStore]);
+
+  useEffect(() => {
+    void loadMyTournaments(profile, tournaments);
+  }, [loadMyTournaments, profile, tournaments]);
+
+  useEffect(() => {
+    if (!user) return;
+    const channel = supabase
+      .channel(`score-notifications-${user.id}`)
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${user.id}` },
+        () => {
+          void loadNotifications(user);
+        },
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [user, loadNotifications]);
 
   useEffect(() => {
     let mounted = true;
@@ -93,18 +204,20 @@ export default function App() {
       const sessionUser = data.session?.user ?? null;
       setUser(sessionUser);
       void loadAccount(sessionUser);
+      void loadNotifications(sessionUser);
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!mounted) return;
       const sessionUser = session?.user ?? null;
       setUser(sessionUser);
       void loadAccount(sessionUser);
+      void loadNotifications(sessionUser);
     });
     return () => {
       mounted = false;
       listener.subscription.unsubscribe();
     };
-  }, [loadAccount]);
+  }, [loadAccount, loadNotifications]);
 
   const navigateToSection = useCallback((sectionId: string) => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -114,6 +227,10 @@ export default function App() {
     await supabase.auth.signOut();
     setProfile(null);
     setTransactions([]);
+    setOrders([]);
+    setCashouts([]);
+    setNotifications([]);
+    setMyTournaments([]);
   }, []);
 
   const handleBookTournament = useCallback(
@@ -133,16 +250,23 @@ export default function App() {
       { id: 'tournaments', label: 'البطولات' },
       { id: 'booking', label: 'الحجز' },
       { id: 'balance', label: 'رصيدي' },
+      { id: 'store', label: 'المتجر' },
+      { id: 'profile', label: 'بروفايلي' },
       { id: 'progress', label: 'تقدمك' },
     ],
     [],
   );
 
   return (
-    <div className="min-h-screen bg-[#F6F8FB] text-[#0F172A]">
+    <div className="min-h-screen bg-canvas text-ink">
       <HeaderBar
         user={user}
         profile={profile}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        notifications={notifications}
+        notificationsLoading={notificationsLoading}
+        onRefreshNotifications={() => void loadNotifications(user)}
         onNavigate={navigateToSection}
         onSignIn={() => setAuthOpen(true)}
         onSignOut={() => void handleSignOut()}
@@ -169,15 +293,53 @@ export default function App() {
           onSignIn={() => setAuthOpen(true)}
           onCompleteProfile={() => setProfileOpen(true)}
           onBooked={() => void handleBooked()}
-          onRefreshAccount={() => loadAccount(user)}
         />
 
-        <BalanceSection
+        {user ? (
+          <BalanceSection
+            profile={profile}
+            transactions={transactions}
+            cashouts={cashouts}
+            loadingTransactions={profileLoading}
+            onCashoutRequested={() => void loadAccount(user)}
+          />
+        ) : (
+          <section id="balance" className="scroll-mt-20 py-10 sm:py-14">
+            <div className="mx-auto max-w-5xl px-4 sm:px-6">
+              <p className="text-xs font-extrabold tracking-wide text-gold-dark">رصيدي</p>
+              <h2 className="font-display mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
+                رصيدك بالعملات
+              </h2>
+              <div className="card mt-6 flex flex-col items-start gap-3 p-5 sm:p-6">
+                <p className="text-sm font-bold text-ink">
+                  سجّل دخول عشان تشوف رصيدك، تشحن، أو تسحب فلوس.
+                </p>
+                <button type="button" onClick={() => setAuthOpen(true)} className="btn-gold px-5 text-sm">
+                  سجّل دخول
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <StoreSection
+          items={storeItems}
+          loading={storeLoading}
+          loggedIn={Boolean(user)}
+          onSignIn={() => setAuthOpen(true)}
+          onBought={() => void loadAccount(user)}
+        />
+
+        <ProfileSection
           user={user}
           profile={profile}
           transactions={transactions}
+          orders={orders}
+          cashouts={cashouts}
+          tournaments={myTournaments}
           loading={profileLoading}
-          onSignIn={() => setAuthOpen(true)}
+          onEditProfile={() => setProfileOpen(true)}
+          onNavigate={navigateToSection}
         />
 
         <MyProgressSection

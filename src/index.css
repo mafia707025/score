@@ -1,12 +1,36 @@
 @import "tailwindcss";
 
 /* ============================================================
-   SCORE — player site design system (light, clean, one accent)
-   Canvas #F6F8FB · Card #FFFFFF · Hairline #E3E9F1
-   Text #0F172A · Muted #5C6B7F · Accent gold #F5B041
+   SCORE — player site design system (dark default + light mode)
+   Tokens are CSS variables so one class works in both themes:
+   the `.dark` class on <html> flips the values.
+   Dark (default): Canvas #0F172A · Card #1E293B · Text #F1F5F9
+   Light: Canvas #F6F8FB · Card #FFFFFF · Text #0F172A
+   Accent gold #F5B041 in both.
    ============================================================ */
 
-@theme {
+:root {
+  --color-canvas: #0f172a;
+  --color-surface: #1e293b;
+  --color-surface-2: #273449;
+  --color-hairline: #334155;
+  --color-ink: #f1f5f9;
+  --color-muted: #94a3b8;
+  --color-gold: #f5b041;
+  --color-gold-hover: #ffc65c;
+  --color-gold-ink: #0f172a;
+  --color-gold-dark: #f5b041;
+  --color-danger: #f87171;
+  --color-danger-bg: rgba(220, 38, 38, 0.18);
+  --color-success: #4ade80;
+  --color-success-bg: rgba(34, 197, 94, 0.16);
+  --color-placeholder: #94a3b8;
+  --font-display: "Changa", "Cairo", sans-serif;
+  --font-sans: "Cairo", system-ui, -apple-system, sans-serif;
+  --font-brand: "Barlow Condensed", "Changa", sans-serif;
+}
+
+html:not(.dark) {
   --color-canvas: #f6f8fb;
   --color-surface: #ffffff;
   --color-surface-2: #eef2f7;
@@ -16,28 +40,54 @@
   --color-gold: #f5b041;
   --color-gold-hover: #e5a032;
   --color-gold-ink: #0f172a;
+  --color-gold-dark: #a86f0c;
   --color-danger: #d64545;
+  --color-danger-bg: #fdeeee;
   --color-success: #1f8a5b;
-  --font-display: "Changa", "Cairo", sans-serif;
-  --font-sans: "Cairo", system-ui, -apple-system, sans-serif;
-  --font-brand: "Barlow Condensed", "Changa", sans-serif;
+  --color-success-bg: #e9f7f0;
+  --color-placeholder: #6b7a8f;
+}
+
+@theme inline {
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-surface-2: var(--color-surface-2);
+  --color-hairline: var(--color-hairline);
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted);
+  --color-gold: var(--color-gold);
+  --color-gold-hover: var(--color-gold-hover);
+  --color-gold-ink: var(--color-gold-ink);
+  --color-gold-dark: var(--color-gold-dark);
+  --color-danger: var(--color-danger);
+  --color-danger-bg: var(--color-danger-bg);
+  --color-success: var(--color-success);
+  --color-success-bg: var(--color-success-bg);
+  --color-placeholder: var(--color-placeholder);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-brand: var(--font-brand);
 }
 
 @layer base {
   html {
     font-family: "Cairo", system-ui, -apple-system, sans-serif;
-    background-color: #f6f8fb;
-    color: #0f172a;
-    color-scheme: light;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    color-scheme: dark;
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
     overflow-x: hidden;
     max-width: 100%;
   }
 
+  html:not(.dark) {
+    color-scheme: light;
+  }
+
   body {
-    background-color: #f6f8fb;
-    color: #0f172a;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
     overflow-x: hidden;
     max-width: 100%;
     -webkit-font-smoothing: antialiased;
@@ -64,9 +114,16 @@
     cursor: pointer;
   }
 
+  /* حلقة تركيز واضحة في الوضعين (تباين 3:1 على الأقل) */
   :focus-visible {
-    outline: 2px solid #f5b041;
+    outline: 3px solid var(--color-gold-dark);
     outline-offset: 2px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-placeholder);
+    opacity: 1;
   }
 }
 
@@ -81,9 +138,13 @@
 /* بطاقة موحّدة لكل الأقسام */
 .card {
   border-radius: 18px;
-  border: 1px solid #e3e9f1;
-  background-color: #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  border: 1px solid var(--color-hairline);
+  background-color: var(--color-surface);
+  box-shadow: 0 1px 2px rgba(2, 6, 23, 0.35);
+}
+
+html:not(.dark) .card {
+  box-shadow: 0 1px 2px rgba(2, 6, 23, 0.08);
 }
 
 /* زر دهبي أساسي */
@@ -94,21 +155,21 @@
   gap: 0.5rem;
   min-height: 48px;
   border-radius: 9999px;
-  background-color: #f5b041;
+  background-color: var(--color-gold);
   padding: 0.625rem 1.25rem;
   font-size: 0.875rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--color-gold-ink);
   transition: background-color 0.15s ease;
 }
 
 .btn-gold:hover:not(:disabled) {
-  background-color: #e5a032;
+  background-color: var(--color-gold-hover);
 }
 
 .btn-gold:disabled {
-  background-color: #eef2f7;
-  color: #5c6b7f;
+  background-color: var(--color-surface-2);
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
@@ -120,18 +181,18 @@
   gap: 0.5rem;
   min-height: 48px;
   border-radius: 9999px;
-  border: 1px solid #e3e9f1;
-  background-color: #ffffff;
+  border: 1px solid var(--color-hairline);
+  background-color: var(--color-surface);
   padding: 0.625rem 1.25rem;
   font-size: 0.875rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--color-ink);
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .btn-ghost:hover:not(:disabled) {
   border-color: rgba(245, 176, 65, 0.65);
-  color: #b57a12;
+  color: var(--color-gold-dark);
 }
 
 /* شارة ذهبية صغيرة */
@@ -144,5 +205,5 @@
   padding: 0.25rem 0.625rem;
   font-size: 11px;
   font-weight: 800;
-  color: #a86f0c;
+  color: var(--color-gold-dark);
 }
