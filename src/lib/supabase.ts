@@ -18,3 +18,15 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     detectSessionInUrl: true,
   },
 });
+
+/**
+ * عميل للقراءة العامة بس — من غير جلسة المستخدم.
+ * لو التوكن بتاع المستخدم بايظ أو منتهي، البطولات والماتشات تفضل تظهر عادي.
+ */
+export const publicSupabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+  },
+});

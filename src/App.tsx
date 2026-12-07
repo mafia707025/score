@@ -1,175 +1,203 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BracketSection } from './components/BracketSection';
+import { createPortal } from 'react-dom';
+import type { User as SupabaseUser } from '@supabase/supabase-js';
+import { AuthModal } from './components/AuthModal';
+import { BalanceSection } from './components/BalanceSection';
+import { BookingSection } from './components/BookingSection';
 import { Footer } from './components/Footer';
-import { HallOfFameSection } from './components/HallOfFameSection';
-import { HeroSection } from './components/HeroSection';
-import { Navbar } from './components/Navbar';
-import { PlayersListSection } from './components/PlayersListSection';
-import { ProfileGate } from './components/ProfileGate';
-import { RegistrationSection } from './components/RegistrationSection';
-import { TodaysMatchesSection } from './components/TodaysMatchesSection';
-import { UpcomingTournamentsSection } from './components/UpcomingTournamentsSection';
-import {
-  fetchChampionshipData,
-  registerIndividualPlayerInSupabase,
-} from './lib/scoreRepository';
+import { HeaderBar } from './components/HeaderBar';
+import { MyProgressSection } from './components/MyProgressSection';
+import { ProfileModal } from './components/ProfileModal';
+import { TournamentsSection } from './components/TournamentsSection';
+import { fetchMyProfile, fetchMyTransactions, type BalanceTransaction, type MyProfile } from './lib/playerApi';
+import { fetchSiteData } from './lib/siteData';
 import { supabase } from './lib/supabase';
-import { applyTheme, getInitialTheme, type Theme } from './lib/theme';
-import type {
-  ChampionshipData,
-  GameCategory,
-  GameFilter,
-  PlayerRegistrationInput,
-  RegistrationConfirmation,
-  TournamentItem,
-} from './types';
-
-const EMPTY_DATA: ChampionshipData = {
-  tournaments: [],
-  primaryTournament: null,
-  players: [],
-  matches: [],
-  matchesTableAvailable: true,
-  champions: [],
-};
+import type { GameFilter, TournamentItem, TournamentMatch } from './types';
 
 export default function App() {
-  const [data, setData] = useState<ChampionshipData>(EMPTY_DATA);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [tournaments, setTournaments] = useState<TournamentItem[]>([]);
+  const [matches, setMatches] = useState<TournamentMatch[]>([]);
+  const [spotsKnown, setSpotsKnown] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [user, setUser] = useState<SupabaseUser | null>(null);
+  const [profile, setProfile] = useState<MyProfile | null>(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [transactions, setTransactions] = useState<BalanceTransaction[]>([]);
+
+  const [authOpen, setAuthOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<GameFilter>('all');
   const [selectedTournamentId, setSelectedTournamentId] = useState<string | null>(null);
-  const [theme, setTheme] = useState<Theme>(() => getInitialTheme());
 
-  useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
-
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
-
-  const loadChampionship = useCallback(async (showSpinner = false) => {
-    if (showSpinner) {
-      setLoading(true);
-    }
+  const loadSite = useCallback(async (showSpinner = false) => {
+    if (showSpinner) setLoading(true);
     setLoadError(null);
     try {
-      const liveData = await fetchChampionshipData();
-      setData(liveData);
+      const data = await fetchSiteData();
+      setTournaments(data.tournaments);
+      setMatches(data.matches);
+      setSpotsKnown(data.spotsKnown);
     } catch (err) {
-      setLoadError(
-        err instanceof Error
-          ? err.message
-          : 'حصلت مشكلة في تحميل البيانات، حاول تاني.',
-      );
+      setLoadError(err instanceof Error ? err.message : 'حصلت مشكلة في تحميل البيانات، حاول تاني.');
     } finally {
       setLoading(false);
     }
   }, []);
 
-  useEffect(() => {
-    void loadChampionship(true);
+  const loadAccount = useCallback(async (nextUser: SupabaseUser | null) => {
+    if (!nextUser) {
+      setProfile(null);
+      setTransactions([]);
+      return;
+    }
+    setProfileLoading(true);
+    try {
+      const [nextProfile, nextTransactions] = await Promise.all([
+        fetchMyProfile(nextUser.id),
+        fetchMyTransactions(),
+      ]);
+      setProfile(nextProfile);
+      setTransactions(nextTransactions);
+    } catch {
+      setProfile(null);
+      setTransactions([]);
+    } finally {
+      setProfileLoading(false);
+    }
+  }, []);
 
-    // Live sync with Supabase updates across tournaments, registrations, and hall_of_fame
+  useEffect(() => {
+    void loadSite(true);
+
     const channel = supabase
       .channel('score-live-sync')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'tournaments' }, () => {
-        void loadChampionship(false);
+        void loadSite(false);
       })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'registrations' }, () => {
-        void loadChampionship(false);
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'hall_of_fame' }, () => {
-        void loadChampionship(false);
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'matches' }, () => {
+        void loadSite(false);
       })
       .subscribe();
 
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [loadChampionship]);
+  }, [loadSite]);
 
-  const navigateToSection = (sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-  };
+  useEffect(() => {
+    let mounted = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!mounted) return;
+      const sessionUser = data.session?.user ?? null;
+      setUser(sessionUser);
+      void loadAccount(sessionUser);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!mounted) return;
+      const sessionUser = session?.user ?? null;
+      setUser(sessionUser);
+      void loadAccount(sessionUser);
+    });
+    return () => {
+      mounted = false;
+      listener.subscription.unsubscribe();
+    };
+  }, [loadAccount]);
 
-  const handleSelectGameCard = (category: GameCategory) => {
-    setActiveFilter((prev) => (prev === category ? 'all' : category));
-    navigateToSection('upcoming-tournaments');
-  };
+  const navigateToSection = useCallback((sectionId: string) => {
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
 
-  const handleRegisterForTournament = (tournament: TournamentItem) => {
-    setSelectedTournamentId(tournament.id);
-    navigateToSection('register');
-  };
+  const handleSignOut = useCallback(async () => {
+    await supabase.auth.signOut();
+    setProfile(null);
+    setTransactions([]);
+  }, []);
 
-  const selectedTournament = useMemo(() => {
-    if (selectedTournamentId) {
-      const found = data.tournaments.find((t) => t.id === selectedTournamentId);
-      if (found) return found;
-    }
-    return data.primaryTournament;
-  }, [data.primaryTournament, data.tournaments, selectedTournamentId]);
+  const handleBookTournament = useCallback(
+    (tournament: TournamentItem) => {
+      setSelectedTournamentId(tournament.id);
+      navigateToSection('booking');
+    },
+    [navigateToSection],
+  );
 
-  const handleRegisterPlayer = async (
-    tournament: TournamentItem,
-    input: PlayerRegistrationInput,
-  ): Promise<RegistrationConfirmation> => {
-    const confirmation = await registerIndividualPlayerInSupabase(tournament, input);
-    await loadChampionship(false);
-    return confirmation;
-  };
+  const handleBooked = useCallback(async () => {
+    await Promise.all([loadAccount(user), loadSite(false)]);
+  }, [loadAccount, loadSite, user]);
+
+  const sections = useMemo(
+    () => [
+      { id: 'tournaments', label: 'البطولات' },
+      { id: 'booking', label: 'الحجز' },
+      { id: 'balance', label: 'رصيدي' },
+      { id: 'progress', label: 'تقدمك' },
+    ],
+    [],
+  );
 
   return (
-    <div className="min-h-screen bg-[#0E141B] text-[#F2F5F9]">
-      <Navbar
-        tournaments={data.tournaments}
-        onNavigateSection={navigateToSection}
-        theme={theme}
-        onToggleTheme={toggleTheme}
+    <div className="min-h-screen bg-[#F6F8FB] text-[#0F172A]">
+      <HeaderBar
+        user={user}
+        profile={profile}
+        onNavigate={navigateToSection}
+        onSignIn={() => setAuthOpen(true)}
+        onSignOut={() => void handleSignOut()}
       />
 
       <main>
-        <HeroSection
-          tournaments={data.tournaments}
-          primaryTournament={selectedTournament}
+        <TournamentsSection
+          tournaments={tournaments}
           activeFilter={activeFilter}
           loading={loading}
+          spotsKnown={spotsKnown}
           error={loadError}
-          onSelectGameCard={handleSelectGameCard}
-          onExploreTournaments={() => navigateToSection('upcoming-tournaments')}
-          onRetry={() => void loadChampionship(true)}
-        />
-
-        <UpcomingTournamentsSection
-          tournaments={data.tournaments}
-          activeFilter={activeFilter}
-          loading={loading}
           onChangeFilter={setActiveFilter}
-          onRegisterForTournament={handleRegisterForTournament}
+          onBookTournament={handleBookTournament}
+          onRetry={() => void loadSite(true)}
         />
 
-        <RegistrationSection
-          tournaments={data.tournaments}
-          selectedTournament={selectedTournament}
-          loading={loading}
+        <BookingSection
+          tournaments={tournaments}
+          selectedTournamentId={selectedTournamentId}
+          user={user}
+          profile={profile}
           onSelectTournament={setSelectedTournamentId}
-          onRegisterPlayer={handleRegisterPlayer}
+          onSignIn={() => setAuthOpen(true)}
+          onCompleteProfile={() => setProfileOpen(true)}
+          onBooked={() => void handleBooked()}
         />
 
-        <TodaysMatchesSection matches={data.matches} loading={loading} />
+        <BalanceSection
+          user={user}
+          profile={profile}
+          transactions={transactions}
+          loading={profileLoading}
+          onSignIn={() => setAuthOpen(true)}
+        />
 
-        <BracketSection matches={data.matches} loading={loading} />
-
-        <PlayersListSection players={data.players} loading={loading} />
-
-        <HallOfFameSection champions={data.champions} loading={loading} />
+        <MyProgressSection
+          user={user}
+          profile={profile}
+          matches={matches}
+          loading={loading}
+          onSignIn={() => setAuthOpen(true)}
+        />
       </main>
 
-      <Footer onNavigateSection={navigateToSection} />
+      <Footer sections={sections} onNavigate={navigateToSection} />
 
-      <ProfileGate />
+      {createPortal(<AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />, document.body)}
+      <ProfileModal
+        open={profileOpen}
+        user={user}
+        profile={profile}
+        onClose={() => setProfileOpen(false)}
+        onSaved={() => void loadAccount(user)}
+      />
     </div>
   );
 }

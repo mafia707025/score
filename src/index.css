@@ -1,23 +1,23 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
-   SCORE — Arena design system (dark, premium, one accent)
-   Canvas #080C11 · Surface #11161E · Hairline #222C3A
-   Text #F2F5F9 · Muted #94A2B3 · Accent gold #F5B041
+   SCORE — player site design system (light, clean, one accent)
+   Canvas #F6F8FB · Card #FFFFFF · Hairline #E3E9F1
+   Text #0F172A · Muted #5C6B7F · Accent gold #F5B041
    ============================================================ */
 
 @theme {
-  --color-canvas: #080c11;
-  --color-surface: #11161e;
-  --color-surface-2: #171f29;
-  --color-hairline: #222c3a;
-  --color-ink: #f2f5f9;
-  --color-muted: #94a2b3;
+  --color-canvas: #f6f8fb;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef2f7;
+  --color-hairline: #e3e9f1;
+  --color-ink: #0f172a;
+  --color-muted: #5c6b7f;
   --color-gold: #f5b041;
   --color-gold-hover: #e5a032;
-  --color-gold-ink: #0b0f14;
-  --color-danger: #ef6b6b;
+  --color-gold-ink: #0f172a;
+  --color-danger: #d64545;
+  --color-success: #1f8a5b;
   --font-display: "Changa", "Cairo", sans-serif;
   --font-sans: "Cairo", system-ui, -apple-system, sans-serif;
   --font-brand: "Barlow Condensed", "Changa", sans-serif;
@@ -26,18 +26,18 @@
 @layer base {
   html {
     font-family: "Cairo", system-ui, -apple-system, sans-serif;
-    background-color: #080c11;
-    color: #f2f5f9;
-    color-scheme: dark;
+    background-color: #f6f8fb;
+    color: #0f172a;
+    color-scheme: light;
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 5rem;
     overflow-x: hidden;
     max-width: 100%;
   }
 
   body {
-    background-color: #080c11;
-    color: #f2f5f9;
+    background-color: #f6f8fb;
+    color: #0f172a;
     overflow-x: hidden;
     max-width: 100%;
     -webkit-font-smoothing: antialiased;
@@ -53,8 +53,8 @@
   }
 
   ::selection {
-    background-color: rgba(245, 176, 65, 0.28);
-    color: #f2f5f9;
+    background-color: rgba(245, 176, 65, 0.35);
+    color: #0f172a;
   }
 
   button:not(:disabled),
@@ -78,111 +78,71 @@
   font-family: "Barlow Condensed", "Changa", sans-serif;
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+/* بطاقة موحّدة لكل الأقسام */
+.card {
+  border-radius: 18px;
+  border: 1px solid #e3e9f1;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
-/* ---------- Scrollbar ---------- */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #2a3442;
-  border-radius: 9999px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* ---------- Mobile legibility floor ---------- */
-.text-\[10px\],
-.text-\[11px\] {
-  font-size: 12px;
-  line-height: 1.2rem;
-}
-
-/* ---------- Page-wide horizontal safety (RTL keeps a left strip) ---------- */
-#root,
-#root > div {
-  overflow-x: clip;
-  max-width: 100%;
-}
-
-/* ---------- Section rhythm ---------- */
-main > section {
-  padding-block: clamp(3.25rem, 6vw, 5.5rem);
-}
-
-@media (min-width: 1024px) {
-  main > section {
-    scroll-margin-top: 6rem;
-  }
-}
-
-main section h2 {
-  font-size: clamp(1.6rem, 1.1vw + 1.2rem, 2.4rem);
-  line-height: 1.24;
-  letter-spacing: -0.015em;
-}
-
-/* Gold rule before every section eyebrow */
-main section p[class*="text-[#F5B041]"],
-main section p[class*="text-[#B87D14]"] {
+/* زر دهبي أساسي */
+.btn-gold {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-}
-
-main section p[class*="text-[#F5B041]"]::before,
-main section p[class*="text-[#B87D14]"]::before {
-  content: "";
-  width: 18px;
-  height: 2px;
+  min-height: 48px;
   border-radius: 9999px;
   background-color: #f5b041;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: #0f172a;
+  transition: background-color 0.15s ease;
 }
 
-/* ---------- Card lift on pointer devices ---------- */
-@media (hover: hover) {
-  main article,
-  main li > a {
-    transition:
-      transform 0.22s ease,
-      box-shadow 0.22s ease,
-      border-color 0.22s ease;
-  }
-
-  main article:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 22px 46px -30px rgba(0, 0, 0, 0.85);
-  }
+.btn-gold:hover:not(:disabled) {
+  background-color: #e5a032;
 }
 
-/* ---------- Touch targets in the bracket table ---------- */
-#bracket button {
-  min-height: 44px;
+.btn-gold:disabled {
+  background-color: #eef2f7;
+  color: #5c6b7f;
+  cursor: not-allowed;
 }
 
-/* Hero keeps light text on its photo scrim */
-.hero-dark {
-  color: #ffffff;
+/* زر ثانوي بحدود */
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  border-radius: 9999px;
+  border: 1px solid #e3e9f1;
+  background-color: #ffffff;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: #0f172a;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: rgba(245, 176, 65, 0.65);
+  color: #b57a12;
+}
+
+/* شارة ذهبية صغيرة */
+.pill-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  background-color: rgba(245, 176, 65, 0.14);
+  padding: 0.25rem 0.625rem;
+  font-size: 11px;
+  font-weight: 800;
+  color: #a86f0c;
 }
