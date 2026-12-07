@@ -85,7 +85,7 @@ export function Navbar({ tournaments, onNavigateSection, theme, onToggleTheme }:
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white dark:border-white/10 dark:bg-[#0B1912]">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
         {/* Right in RTL: MuRex Logo with Laurel Wreath */}
         <a
           href="#hero"
@@ -120,7 +120,7 @@ export function Navbar({ tournaments, onNavigateSection, theme, onToggleTheme }:
         </nav>
 
         {/* Left in RTL: theme toggle + account + bell + menu */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={onToggleTheme}
@@ -157,14 +157,14 @@ export function Navbar({ tournaments, onNavigateSection, theme, onToggleTheme }:
             <button
               type="button"
               onClick={() => setAuthOpen(true)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#F5B041] px-4 py-2 text-sm font-extrabold text-[#0B0D10] transition-colors hover:bg-[#E5A032]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full bg-[#F5B041] px-3 py-2 text-sm font-extrabold text-[#0B0D10] transition-colors hover:bg-[#E5A032] sm:px-4"
             >
-              <User className="h-4 w-4" aria-hidden="true" />
-              <span>دخول</span>
+              <User className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">دخول</span>
             </button>
           )}
 
-          <div ref={bellRef} className="relative">
+          <div ref={bellRef} className="relative hidden sm:block">
             <button
               type="button"
               onClick={() => {

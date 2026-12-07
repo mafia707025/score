@@ -629,3 +629,19 @@ html.dark ::-webkit-scrollbar-thumb {
   min-height: 44px;
 }
 
+
+/* منع أي تمرير أفقي على مستوى الصفحة (كان بيسيب فراغ 25px شمال في RTL) */
+html {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+body {
+  max-width: 100%;
+}
+
+#root,
+#root > div {
+  overflow-x: clip;
+  max-width: 100%;
+}
