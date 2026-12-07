@@ -96,6 +96,20 @@ export interface TopupOrder {
   createdAtISO: string | null;
 }
 
+export class SessionExpiredError extends Error {
+  constructor() {
+    super('جلسة الدخول انتهت — سجّل دخول تاني وأكمل الحجز.');
+    this.name = 'SessionExpiredError';
+  }
+}
+
+export class AlreadyRegisteredError extends Error {
+  constructor() {
+    super('انت مسجل في البطولة دي بالفعل — مكانك محفوظ.');
+    this.name = 'AlreadyRegisteredError';
+  }
+}
+
 export class BookingNotReadyError extends Error {
   constructor() {
     super('الحجز أونلاين مش متاح دلوقتي — حاول تاني.');
@@ -298,6 +312,22 @@ export async function registerWithBalance(
     const message = (error.message ?? '').toLowerCase();
     if (code === 'PGRST202' || code === '42883' || message.includes('could not find the function')) {
       throw new BookingNotReadyError();
+    }
+    if (
+      code === 'PGRST301' ||
+      message.includes('login required') ||
+      message.includes('jwt') ||
+      message.includes('not authenticated')
+    ) {
+      throw new SessionExpiredError();
+    }
+    if (
+      code === '23505' ||
+      message.includes('already') ||
+      message.includes('duplicate') ||
+      message.includes('مسجل')
+    ) {
+      throw new AlreadyRegisteredError();
     }
     if (message.includes('balance') || message.includes('رصيد') || code === '23514') {
       throw new InsufficientBalanceError();

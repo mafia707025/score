@@ -1,8 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, Gamepad2, Loader2, LogIn, UserRound, Wallet } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Gamepad2,
+  Loader2,
+  LogIn,
+  RefreshCw,
+  UserRound,
+  Wallet,
+} from 'lucide-react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import type { TournamentItem } from '../types';
 import {
+  fetchMyProfile,
   isProfileComplete,
   registerWithBalance,
   saveMyProfile,
@@ -13,6 +23,8 @@ import { formatCoins } from '../utils/coins';
 
 /** أقصى محاولة حجز كل 15 ثانية — حماية بسيطة من تكرار الضغط */
 const ATTEMPT_COOLDOWN_MS = 15000;
+
+type ErrorKind = 'error' | 'balance' | 'already' | 'session';
 
 interface BookingSectionProps {
   tournaments: TournamentItem[];
@@ -55,6 +67,11 @@ export function BookingSection({
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(Date.now());
   const lastAttemptRef = useRef(0);
+  const inFlightRef = useRef(false);
+  const preAttemptBalanceRef = useRef<number | null>(null);
+  const [errorKind, setErrorKind] = useState<ErrorKind>('error');
+  const [deductedAnyway, setDeductedAnyway] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     if (cooldownUntil <= Date.now()) return;
@@ -77,10 +94,34 @@ export function BookingSection({
   const profileReady = loggedIn && isProfileComplete(profile);
   const balance = profile?.balance ?? null;
   const fee = current?.entryFee ?? 0;
-  const canAfford = balance === null ? true : balance >= fee;
+  const balanceKnown = balance !== null;
+  const canAfford = balanceKnown ? balance >= fee : false;
+
+  // لو الخصم حصل والسيرفر رد بخطأ، لازم نقول للمستخدم بصراحة قبل أي محاولة تانية
+  useEffect(() => {
+    const before = preAttemptBalanceRef.current;
+    if (!error || before === null || balance === null) return;
+    if (balance < before) {
+      setDeductedAnyway(true);
+      preAttemptBalanceRef.current = balance;
+    }
+  }, [balance, error]);
+
+  const handleRefreshBalance = async () => {
+    setRefreshing(true);
+    try {
+      if (user) await fetchMyProfile(user.id);
+    } catch {
+      // لو القراءة فشلت برضه، الرسالة اللي على الشاشة كفاية
+    } finally {
+      setRefreshing(false);
+      window.location.reload();
+    }
+  };
 
   const handleBook = async () => {
     if (!current) return;
+    if (inFlightRef.current) return;
     const nowMs = Date.now();
     if (nowMs - lastAttemptRef.current < ATTEMPT_COOLDOWN_MS) {
       setError('استنى شوية قبل ما تحاول تاني.');
@@ -101,9 +142,12 @@ export function BookingSection({
       setError('اكتب اسمك داخل اللعبة الأول.');
       return;
     }
+    inFlightRef.current = true;
     setSubmitting(true);
     setError('');
     setDone(null);
+    setDeductedAnyway(false);
+    preAttemptBalanceRef.current = balance;
     lastAttemptRef.current = Date.now();
     try {
       const result = await registerWithBalance(current.id, handle);
@@ -122,10 +166,33 @@ export function BookingSection({
       setDone({ newBalance: result.newBalance, tournament: current.title });
       onBooked(result);
     } catch (err) {
+      const name = err instanceof Error ? err.name : '';
+      setErrorKind(
+        name === 'InsufficientBalanceError'
+          ? 'balance'
+          : name === 'AlreadyRegisteredError'
+            ? 'already'
+            : name === 'SessionExpiredError'
+              ? 'session'
+              : 'error',
+      );
       setError(err instanceof Error ? err.message : 'الحجز مشتمش، حاول تاني.');
       setCooldownUntil(lastAttemptRef.current + ATTEMPT_COOLDOWN_MS);
       setNow(Date.now());
+      // نقرا الرصيد من السيرفر تاني: لو الخصم حصل والسيرفر رد بخطأ، الرصيد هيبان متغير
+      if (user) {
+        try {
+          const fresh = await fetchMyProfile(user.id);
+          const before = preAttemptBalanceRef.current;
+          if (fresh?.balance != null && before != null && fresh.balance < before) {
+            setDeductedAnyway(true);
+          }
+        } catch {
+          // تجاهل — التحذير بيظهر برضه لو الرصيد اتغير عن طريق الـ props
+        }
+      }
     } finally {
+      inFlightRef.current = false;
       setSubmitting(false);
     }
   };
@@ -158,6 +225,28 @@ export function BookingSection({
               <button type="button" onClick={onCompleteProfile} className="btn-gold px-5 text-sm">
                 كمّل بياناتك
               </button>
+            </div>
+          ) : !balanceKnown ? (
+            <div className="flex flex-col items-start gap-3">
+              <p className="inline-flex items-start gap-2 text-sm font-bold text-danger">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                مش قادرين نقرا رصيدك دلوقتي، فمش هنسمح بالحجز لحد ما يظهر — متحاولش تحجز من غير ما
+                تشوف رصيدك.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleRefreshBalance()}
+                  disabled={refreshing}
+                  className="btn-ghost text-sm"
+                >
+                  <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
+                  حدّث رصيدي
+                </button>
+                <button type="button" onClick={onSignIn} className="btn-gold text-sm">
+                  سجّل دخول تاني
+                </button>
+              </div>
             </div>
           ) : !current ? (
             <p className="text-sm font-bold text-muted">مفيش بطولات متاحة للحجز دلوقتي.</p>
@@ -215,10 +304,26 @@ export function BookingSection({
                 </p>
               )}
 
-              {error && (
-                <p role="alert" className="rounded-xl bg-danger-bg px-4 py-3 text-sm font-bold text-danger">
-                  {error}
+              {deductedAnyway && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-gold/50 bg-gold/10 px-4 py-3 text-sm font-extrabold text-ink"
+                >
+                  <AlertTriangle className="ml-1 inline h-4 w-4 text-gold-dark" aria-hidden="true" />
+                  رصيدك اتخصم فعلاً — يبدو إن الحجز تم رغم رسالة الخطأ. بص على «تقدمك» الأول، ومتحاولش
+                  تحجز تاني لنفس البطولة.
                 </p>
+              )}
+
+              {error && (
+                <div role="alert" className="rounded-xl bg-danger-bg px-4 py-3 text-sm font-bold text-danger">
+                  <p>{error}</p>
+                  {errorKind === 'session' && (
+                    <button type="button" onClick={onSignIn} className="mt-2 text-sm font-extrabold underline">
+                      سجّل دخول تاني
+                    </button>
+                  )}
+                </div>
               )}
 
               {done && (
@@ -233,6 +338,7 @@ export function BookingSection({
                 </div>
               )}
 
+              {!done && (
               <button
                 type="button"
                 onClick={() => void handleBook()}
@@ -250,6 +356,7 @@ export function BookingSection({
                   `احجز واخصم ${formatCoins(fee)}`
                 )}
               </button>
+              )}
             </div>
           )}
         </div>

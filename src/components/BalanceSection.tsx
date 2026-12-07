@@ -35,6 +35,7 @@ export function BalanceSection({
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [selectedPkg, setSelectedPkg] = useState<number | null>(null);
 
+  const balanceKnown = profile?.balance != null;
   const balance = profile?.balance ?? 0;
   const coinsNum = Number(coins) || 0;
   const egp = cashoutEgp(coinsNum);
@@ -92,7 +93,7 @@ export function BalanceSection({
               <div>
                 <p className="text-xs font-bold text-muted">رصيدك الحالي</p>
                 <p className="font-brand text-3xl font-extrabold tabular-nums text-ink">
-                  {formatCoins(balance)}
+                  {balanceKnown ? formatCoins(balance) : '—'}
                 </p>
               </div>
             </div>
