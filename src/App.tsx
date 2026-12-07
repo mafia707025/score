@@ -283,7 +283,7 @@ export default function App() {
         onSignOut={() => void handleSignOut()}
       />
 
-      <main>
+      <main key={route} className="page-enter">
         {route === 'tournaments' && (
           <TournamentsSection
             tournaments={tournaments}
@@ -320,13 +320,13 @@ export default function App() {
               onCashoutRequested={() => void loadAccount(user)}
             />
           ) : (
-            <section id="balance" className="scroll-mt-20 py-10 sm:py-14">
+            <section id="balance" className="scroll-mt-32 py-10 sm:py-14">
               <div className="mx-auto max-w-5xl px-4 sm:px-6">
-                <p className="text-xs font-extrabold tracking-wide text-gold-dark">رصيدي</p>
+                <p className="eyebrow text-xs font-extrabold tracking-wide text-gold-dark">رصيدي</p>
                 <h2 className="font-display mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
                   رصيدك بالعملات
                 </h2>
-                <div className="card mt-6 flex flex-col items-start gap-3 p-5 sm:p-6">
+                <div className="card card-in mt-6 flex flex-col items-start gap-3 p-5 sm:p-6">
                   <p className="text-sm font-bold text-ink">
                     سجّل دخول عشان تشوف رصيدك، تشحن، أو تسحب فلوس.
                   </p>

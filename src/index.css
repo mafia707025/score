@@ -135,16 +135,115 @@ html:not(.dark) {
   font-family: "Barlow Condensed", "Changa", sans-serif;
 }
 
-/* بطاقة موحّدة لكل الأقسام */
+/* بطاقة موحّدة لكل الأقسام — متدرجة بعمق وظل طبقي */
 .card {
-  border-radius: 18px;
+  border-radius: 20px;
   border: 1px solid var(--color-hairline);
-  background-color: var(--color-surface);
-  box-shadow: 0 1px 2px rgba(2, 6, 23, 0.35);
+  background: linear-gradient(
+    165deg,
+    var(--color-surface) 0%,
+    color-mix(in srgb, var(--color-surface) 88%, var(--color-canvas)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 10px 28px rgba(2, 6, 23, 0.35);
 }
 
 html:not(.dark) .card {
-  box-shadow: 0 1px 2px rgba(2, 6, 23, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 28px rgba(15, 23, 42, 0.1);
+}
+
+/* بطاقة مميزة — تدرج دهبي خفيف وحدود دهبية (رصيدك، ماتشك الجاي) */
+.card-gold {
+  border-color: rgba(245, 176, 65, 0.45);
+  background: linear-gradient(
+    165deg,
+    rgba(245, 176, 65, 0.14) 0%,
+    var(--color-surface) 55%,
+    color-mix(in srgb, var(--color-surface) 88%, var(--color-canvas)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 28px rgba(2, 6, 23, 0.35),
+    0 0 0 1px rgba(245, 176, 65, 0.08);
+}
+
+/* بطاقة تفاعلية — رفع وظل وحدود دهبية عند التحويم */
+.card-hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgba(245, 176, 65, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 34px rgba(2, 6, 23, 0.45);
+}
+
+html:not(.dark) .card-hover:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 16px 34px rgba(15, 23, 42, 0.16);
+}
+
+/* مربع أيقونة متدرج */
+.icon-tile {
+  background: linear-gradient(160deg, rgba(245, 176, 65, 0.28), rgba(245, 176, 65, 0.08));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 4px 12px rgba(2, 6, 23, 0.25);
+}
+
+/* عنوان قسم صغير — شرطة دهبية متدرجة قبل النص */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 3px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: linear-gradient(to left, var(--color-gold), rgba(245, 176, 65, 0));
+}
+
+/* دخول الصفحة — تلاشي + انزلاق خفيف عند تغيير الراوت */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.page-enter {
+  animation: page-in 0.28s ease both;
+}
+
+/* دخول الكروت — متدرج حسب --i (بيتحدد من الكومبوننت) */
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.card-in {
+  animation: card-in 0.35s ease both;
+  animation-delay: calc(var(--i, 0) * 45ms);
 }
 
 /* زر دهبي أساسي */
@@ -155,20 +254,31 @@ html:not(.dark) .card {
   gap: 0.5rem;
   min-height: 48px;
   border-radius: 9999px;
-  background-color: var(--color-gold);
+  background: linear-gradient(180deg, #ffcf70 0%, #f5b041 100%);
   padding: 0.625rem 1.25rem;
   font-size: 0.875rem;
   font-weight: 800;
   color: var(--color-gold-ink);
-  transition: background-color 0.15s ease;
+  box-shadow:
+    0 6px 16px rgba(245, 176, 65, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-gold:hover:not(:disabled) {
-  background-color: var(--color-gold-hover);
+  transform: translateY(-1px);
+  box-shadow:
+    0 10px 22px rgba(245, 176, 65, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.btn-gold:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .btn-gold:disabled {
-  background-color: var(--color-surface-2);
+  background: var(--color-surface-2);
+  box-shadow: none;
   color: var(--color-muted);
   cursor: not-allowed;
 }
@@ -187,12 +297,18 @@ html:not(.dark) .card {
   font-size: 0.875rem;
   font-weight: 800;
   color: var(--color-ink);
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition: transform 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-ghost:hover:not(:disabled) {
+  transform: translateY(-1px);
   border-color: rgba(245, 176, 65, 0.65);
   color: var(--color-gold-dark);
+  box-shadow: 0 6px 16px rgba(2, 6, 23, 0.2);
+}
+
+.btn-ghost:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 /* شريط تمرير أفقي مخفي — للتبويبات على الموبايل من غير ما يبان شريط */
@@ -216,4 +332,22 @@ html:not(.dark) .card {
   font-size: 11px;
   font-weight: 800;
   color: var(--color-gold-dark);
+}
+
+/* اللي بيحب يقلل الحركة — مفيش أنيميشن خالص */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .page-enter,
+  .card-in {
+    animation: none;
+  }
+
+  .card-hover,
+  .btn-gold,
+  .btn-ghost {
+    transition: none;
+  }
 }
