@@ -121,7 +121,7 @@ export function buildTournamentList(
 
     return {
       id,
-      title: row.title ?? 'بطولة SCORE في الفيوم',
+      title: row.title ?? 'بطولة موريكس في الفيوم',
       gameType: row.game_type ?? 'بلياردو موبايل',
       category: normalizeGameCategory(row.game_type),
       location: row.location ?? 'الفيوم',

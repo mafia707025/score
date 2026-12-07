@@ -3,11 +3,17 @@ import assert from 'node:assert/strict';
 import {
   CASHOUT_MIN_COINS,
   CASHOUT_RATE,
+  PAYPAL_COINS_PER_USD,
+  PAYPAL_MIN_COINS,
+  PAYPAL_MIN_USD,
   RECHARGE_PACKAGES,
+  buildRechargeMessage,
   cashoutEgp,
   formatCoins,
   isValidCashoutMinCoins,
   isValidCashoutRate,
+  paypalUsd,
+  rechargeWhatsappUrl,
 } from './coins';
 
 test('formatCoins uses Arabic coin forms', () => {
@@ -30,6 +36,35 @@ test('cash-out rate is below 1.0 so nobody can buy and sell at the same price', 
   assert.equal(isValidCashoutRate(0), false);
   assert.equal(cashoutEgp(100), 80);
   assert.equal(cashoutEgp(5000), 4000);
+});
+
+test('PayPal rate: 60 coins = $1, min $3 = 180 coins', () => {
+  assert.equal(PAYPAL_COINS_PER_USD, 60);
+  assert.equal(PAYPAL_MIN_USD, 3);
+  assert.equal(PAYPAL_MIN_COINS, 180);
+  assert.equal(paypalUsd(60), 1);
+  assert.equal(paypalUsd(180), 3);
+  assert.equal(paypalUsd(300), 5);
+  assert.equal(paypalUsd(90), 1.5);
+  assert.equal(paypalUsd(0), 0);
+});
+
+test('recharge WhatsApp message uses the real package and user code', () => {
+  assert.equal(
+    buildRechargeMessage(250, 25, 'M-1002'),
+    'عايز أشحن باقة 250 عملة (+25 هدية) — 250 جنيه — كودي M-1002',
+  );
+  assert.equal(
+    buildRechargeMessage(100, 0, 'M-1002'),
+    'عايز أشحن باقة 100 عملة — 100 جنيه — كودي M-1002',
+  );
+  assert.equal(
+    buildRechargeMessage(1000, 200, null),
+    'عايز أشحن باقة 1000 عملة (+200 هدية) — 1000 جنيه',
+  );
+  const url = rechargeWhatsappUrl(buildRechargeMessage(250, 25, 'M-1002'));
+  assert.ok(url.startsWith('https://wa.me/201060291032?text='));
+  assert.ok(url.includes(encodeURIComponent('باقة 250 عملة')));
 });
 
 test('recharge packages match the owner spec', () => {
