@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import { AuthModal } from './components/AuthModal';
@@ -27,6 +27,7 @@ import {
   type StoreOrder,
 } from './lib/playerApi';
 import { fetchSiteData } from './lib/siteData';
+import { ROUTES, parseRoute, type RouteId } from './lib/routes';
 import { supabase } from './lib/supabase';
 import { useTheme } from './lib/theme';
 import type { GameFilter, TournamentItem, TournamentMatch } from './types';
@@ -55,6 +56,8 @@ export default function App() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<GameFilter>('all');
   const [selectedTournamentId, setSelectedTournamentId] = useState<string | null>(null);
+  // الصفحة النشطة من الهاش (#/tournaments …) — صفحة واحدة بس بتتعرض في كل مرة
+  const [route, setRoute] = useState<RouteId>(() => parseRoute(window.location.hash));
 
   const loadSite = useCallback(async (showSpinner = false) => {
     if (showSpinner) setLoading(true);
@@ -220,8 +223,26 @@ export default function App() {
     };
   }, [loadAccount, loadNotifications]);
 
-  const navigateToSection = useCallback((sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // الرجوع والتقدّم في المتصفح + الروابط العميقة (#/store …) بيغيّروا الصفحة
+  useEffect(() => {
+    const onHashChange = () => {
+      setRoute(parseRoute(window.location.hash));
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  // كل صفحة بتبدأ من فوق — مفيش سكرول من الصفحة اللي قبلها
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [route]);
+
+  const navigateToRoute = useCallback((routeId: RouteId) => {
+    if (parseRoute(window.location.hash) === routeId) {
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    window.location.hash = `/${routeId}`;
   }, []);
 
   const handleSignOut = useCallback(async () => {
@@ -237,27 +258,14 @@ export default function App() {
   const handleBookTournament = useCallback(
     (tournament: TournamentItem) => {
       setSelectedTournamentId(tournament.id);
-      navigateToSection('booking');
+      navigateToRoute('booking');
     },
-    [navigateToSection],
+    [navigateToRoute],
   );
 
   const handleBooked = useCallback(async () => {
     await Promise.all([loadAccount(user), loadSite(false)]);
   }, [loadAccount, loadSite, user]);
-
-  const sections = useMemo(
-    () => [
-      { id: 'tournaments', label: 'البطولات' },
-      { id: 'booking', label: 'الحجز' },
-      { id: 'balance', label: 'رصيدي' },
-      { id: 'store', label: 'المتجر' },
-      { id: 'exchange', label: 'التبديل' },
-      { id: 'profile', label: 'بروفايلي' },
-      { id: 'progress', label: 'تقدمك' },
-    ],
-    [],
-  );
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -269,99 +277,114 @@ export default function App() {
         notifications={notifications}
         notificationsLoading={notificationsLoading}
         onRefreshNotifications={() => void loadNotifications(user)}
-        onNavigate={navigateToSection}
+        activeRoute={route}
+        onNavigate={navigateToRoute}
         onSignIn={() => setAuthOpen(true)}
         onSignOut={() => void handleSignOut()}
       />
 
       <main>
-        <TournamentsSection
-          tournaments={tournaments}
-          activeFilter={activeFilter}
-          loading={loading}
-          spotsKnown={spotsKnown}
-          error={loadError}
-          onChangeFilter={setActiveFilter}
-          onBookTournament={handleBookTournament}
-          onRetry={() => void loadSite(true)}
-        />
-
-        <BookingSection
-          tournaments={tournaments}
-          selectedTournamentId={selectedTournamentId}
-          user={user}
-          profile={profile}
-          onSelectTournament={setSelectedTournamentId}
-          onSignIn={() => setAuthOpen(true)}
-          onCompleteProfile={() => setProfileOpen(true)}
-          onBooked={() => void handleBooked()}
-        />
-
-        {user ? (
-          <BalanceSection
-            profile={profile}
-            transactions={transactions}
-            cashouts={cashouts}
-            loadingTransactions={profileLoading}
-            onCashoutRequested={() => void loadAccount(user)}
+        {route === 'tournaments' && (
+          <TournamentsSection
+            tournaments={tournaments}
+            activeFilter={activeFilter}
+            loading={loading}
+            spotsKnown={spotsKnown}
+            error={loadError}
+            onChangeFilter={setActiveFilter}
+            onBookTournament={handleBookTournament}
+            onRetry={() => void loadSite(true)}
           />
-        ) : (
-          <section id="balance" className="scroll-mt-20 py-10 sm:py-14">
-            <div className="mx-auto max-w-5xl px-4 sm:px-6">
-              <p className="text-xs font-extrabold tracking-wide text-gold-dark">رصيدي</p>
-              <h2 className="font-display mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
-                رصيدك بالعملات
-              </h2>
-              <div className="card mt-6 flex flex-col items-start gap-3 p-5 sm:p-6">
-                <p className="text-sm font-bold text-ink">
-                  سجّل دخول عشان تشوف رصيدك، تشحن، أو تسحب فلوس.
-                </p>
-                <button type="button" onClick={() => setAuthOpen(true)} className="btn-gold px-5 text-sm">
-                  سجّل دخول
-                </button>
-              </div>
-            </div>
-          </section>
         )}
 
-        <StoreSection
-          items={storeItems}
-          loading={storeLoading}
-          loggedIn={Boolean(user)}
-          onSignIn={() => setAuthOpen(true)}
-          onBought={() => void loadAccount(user)}
-        />
+        {route === 'booking' && (
+          <BookingSection
+            tournaments={tournaments}
+            selectedTournamentId={selectedTournamentId}
+            user={user}
+            profile={profile}
+            onSelectTournament={setSelectedTournamentId}
+            onSignIn={() => setAuthOpen(true)}
+            onCompleteProfile={() => setProfileOpen(true)}
+            onBooked={() => void handleBooked()}
+          />
+        )}
 
-        <ExchangeSection
-          user={user}
-          profile={profile}
-          loggedIn={Boolean(user)}
-          onSignIn={() => setAuthOpen(true)}
-          onExchangeRequested={() => void loadAccount(user)}
-        />
+        {route === 'balance' &&
+          (user ? (
+            <BalanceSection
+              profile={profile}
+              transactions={transactions}
+              cashouts={cashouts}
+              loadingTransactions={profileLoading}
+              onCashoutRequested={() => void loadAccount(user)}
+            />
+          ) : (
+            <section id="balance" className="scroll-mt-20 py-10 sm:py-14">
+              <div className="mx-auto max-w-5xl px-4 sm:px-6">
+                <p className="text-xs font-extrabold tracking-wide text-gold-dark">رصيدي</p>
+                <h2 className="font-display mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
+                  رصيدك بالعملات
+                </h2>
+                <div className="card mt-6 flex flex-col items-start gap-3 p-5 sm:p-6">
+                  <p className="text-sm font-bold text-ink">
+                    سجّل دخول عشان تشوف رصيدك، تشحن، أو تسحب فلوس.
+                  </p>
+                  <button type="button" onClick={() => setAuthOpen(true)} className="btn-gold px-5 text-sm">
+                    سجّل دخول
+                  </button>
+                </div>
+              </div>
+            </section>
+          ))}
 
-        <ProfileSection
-          user={user}
-          profile={profile}
-          transactions={transactions}
-          orders={orders}
-          cashouts={cashouts}
-          tournaments={myTournaments}
-          loading={profileLoading}
-          onEditProfile={() => setProfileOpen(true)}
-          onNavigate={navigateToSection}
-        />
+        {route === 'store' && (
+          <StoreSection
+            items={storeItems}
+            loading={storeLoading}
+            loggedIn={Boolean(user)}
+            gameHandle={profile?.gameHandle ?? null}
+            onSignIn={() => setAuthOpen(true)}
+            onBought={() => void loadAccount(user)}
+          />
+        )}
 
-        <MyProgressSection
-          user={user}
-          profile={profile}
-          matches={matches}
-          loading={loading}
-          onSignIn={() => setAuthOpen(true)}
-        />
+        {route === 'exchange' && (
+          <ExchangeSection
+            user={user}
+            profile={profile}
+            loggedIn={Boolean(user)}
+            onSignIn={() => setAuthOpen(true)}
+            onExchangeRequested={() => void loadAccount(user)}
+          />
+        )}
+
+        {route === 'profile' && (
+          <ProfileSection
+            user={user}
+            profile={profile}
+            transactions={transactions}
+            orders={orders}
+            cashouts={cashouts}
+            tournaments={myTournaments}
+            loading={profileLoading}
+            onEditProfile={() => setProfileOpen(true)}
+            onNavigate={navigateToRoute}
+          />
+        )}
+
+        {route === 'progress' && (
+          <MyProgressSection
+            user={user}
+            profile={profile}
+            matches={matches}
+            loading={loading}
+            onSignIn={() => setAuthOpen(true)}
+          />
+        )}
       </main>
 
-      <Footer sections={sections} onNavigate={navigateToSection} />
+      <Footer />
 
       {createPortal(<AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />, document.body)}
       <ProfileModal
