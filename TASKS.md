@@ -232,3 +232,14 @@ Instinct موقّف من 03:26Z ومفيش رد على تعليقات issue #1 �
   `src/components/NotificationsBell.tsx`، `src/index.css`،
   `src/lib/playerApi.ts`، `src/data/constants.ts`، `src/utils/coins.ts`،
   `src/utils/coins.test.ts`، `TASKS.md`.
+
+### إرجاع حرّاس الفلوس فوق تصميم Muse (2026-12-07)
+- كوميت `20f0d99` (إضافي بس، فوق `bd63c25`): مفيش أي تغيير في الشكل، الدارك مود، الأقسام أو اسم MuRex.
+  - رصيد غير معروف = مفيش حجز + بيتعرض «—» بدل 0 (`BalanceSection`).
+  - تحذير «رصيدك اتخصم فعلاً» لو الرصيد نزل بعد رسالة خطأ.
+  - رسالة «سجّل دخول تاني» منفصلة مع زرار، و`SessionExpiredError` / `AlreadyRegisteredError` في `playerApi`.
+  - حماية من الضغط مرتين (`inFlightRef`) والزرار بيختفي بعد النجاح.
+- التحقق: `tsc --noEmit` نضيف، `npm run build` نجح، GitHub Actions أخضر والديبلوي فيه الحرّاس (اتأكدت من الـ bundle المنشور).
+- 5 سيناريوهات متعمولة في متصفح حقيقي (playwright) على build محلي: رصيد مش معروف / نجاح / خطأ سيرفر / اتخصم رغم الخطأ / جلسة منتهية.
+- اتأكدت بمفتاح anon إن الـ RPCs دي مش موجودة في Supabase: `request_exchange`, `my_exchanges`, `buy_topup_package`, `my_topup_orders`, وجدول `topup_packages` (وكمان `tournament_spots`) — يعني التبديل وباقات الشحن بيرجعوا خطأ عام. اتبلّغ Muse في تعليق `7481866424`.
+- الهيدر بيتقطع على 320px (زرار القائمة بره الشاشة) و4px على 360px — اتبلّغ Muse، مش متعدّل لحد ما يقرر (الهيدر بتاعه).
