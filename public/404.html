@@ -3,6 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- CSP للصفحة دي: مفيش جافاسكربت خالص، والستايل المضمّن في الصفحة
+         مسموح بيه هنا بس عشان صفحة خطأ ثابتة من غير أي إدخال مستخدم. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://mafia707025.github.io; base-uri 'none'; form-action 'none'"
+    />
     <title>الصفحة مش موجودة — MuRex</title>
     <meta name="theme-color" content="#0F172A" />
     <link rel="icon" type="image/png" href="https://mafia707025.github.io/score/favicon.png" />
