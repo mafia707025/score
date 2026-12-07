@@ -1,6 +1,6 @@
 // الحجز من الرصيد بيتفتح بس لما RPC «register_with_balance» تبقى موجودة وشغالة في Supabase.
 // لحد ساعتها الواجهة بتقول الحقيقة: مفيش خصم ومفيش حجز أونلاين.
-export const BALANCE_BOOKING_ENABLED = false;
+export const BALANCE_BOOKING_ENABLED = true;
 
 export const VODAFONE_CASH_NUMBER = '01060291032';
 export const WHATSAPP_INTERNATIONAL_NUMBER = '201060291032';
