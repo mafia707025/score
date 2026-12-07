@@ -43,7 +43,7 @@ function BracketMatchCard({ slot, isFinal = false }: MatchCardProps) {
   return (
     <div
       data-testid={`bracket-slot-${slot.round}-${slot.matchNumber}`}
-      className={`w-[232px] shrink-0 overflow-hidden rounded-lg border ${
+      className={`w-full shrink-0 overflow-hidden rounded-lg border sm:w-[232px] ${
         isFinal
           ? 'border-[#F5B041] bg-[#16191F]'
           : m
@@ -240,16 +240,16 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
               جاري تحميل جدول المباريات...
             </div>
           ) : (
-            <div className="overflow-x-auto pb-4">
+            <div className="overflow-x-auto pb-4 max-sm:overflow-visible">
               <div
                 data-testid="bracket-tree"
-                className="inline-flex min-w-max items-stretch gap-0"
+                className="flex w-full flex-col gap-6 sm:inline-flex sm:w-auto sm:min-w-max sm:flex-row sm:items-stretch sm:gap-0"
               >
                 {columns.map((col, colIndex) => {
                   const isLastColumn = colIndex === columns.length - 1;
                   return (
-                    <div key={col.round} className="flex flex-col">
-                      <div className="mb-4 w-[232px] border-b-2 border-[#1E5E40] pb-2 text-center font-display text-sm font-extrabold text-white">
+                    <div key={col.round} className="flex w-full flex-col sm:w-auto">
+                      <div className="mb-4 w-full border-b-2 border-[#1E5E40] pb-2 text-center font-display text-sm font-extrabold text-white sm:w-[232px]">
                         {col.title}
                       </div>
 
@@ -268,7 +268,7 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
                               {!isLastColumn && (
                                 <div
                                   aria-hidden="true"
-                                  className="relative w-10 shrink-0 self-stretch"
+                                  className="relative hidden w-10 shrink-0 self-stretch sm:block"
                                 >
                                   <span className="absolute right-0 top-1/2 h-[1px] w-5 bg-[#334155]" />
                                   <span

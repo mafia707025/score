@@ -629,3 +629,24 @@ html.dark ::-webkit-scrollbar-thumb {
   min-height: 44px;
 }
 
+
+/* الجدول على الموبايل: أدوار فوق بعض بعرض الشاشة، بدون سحب أفقي وبدون فراغ شمال */
+@media (max-width: 639px) {
+  #bracket [data-testid="bracket-tree"] {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    gap: 1.5rem;
+  }
+  #bracket [data-testid="bracket-tree"] div {
+    width: 100%;
+    min-width: 0;
+  }
+  #bracket [data-testid^="bracket-slot-"] {
+    width: 100%;
+  }
+  #bracket .overflow-x-auto {
+    overflow-x: visible;
+  }
+}
