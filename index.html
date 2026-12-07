@@ -3,27 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SCORE — بطولات الفيوم الرسمية</title>
+    <title>SCORE — بطولات أونلاين</title>
     <meta
       name="description"
-      content="منصة SCORE لبطولات الفيوم في البلياردو والبلايستيشن — التسجيل المباشر، مباريات النهاردة، جدول المباريات من دور الـ 64 لحد النهائي، ولوحة الشرف."
+      content="منصة SCORE للبطولات الأونلاين — فيفا موبايل وبلياردو موبايل، العب من موبايلك واكسب عملات وجوائز."
     />
-    <meta property="og:title" content="SCORE — بطولات الفيوم الرسمية" />
+    <meta property="og:title" content="SCORE — بطولات أونلاين" />
     <meta
       property="og:description"
-      content="اشترك في أقوى بطولات الفيوم في البلياردو والبلايستيشن، نافس بنظام خروج المغلوب واكسب جوائز كاش."
+      content="اشترك في بطولات فيفا موبايل وبلياردو موبايل أونلاين، العب من موبايلك واكسب عملات وجوائز."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#F6F8FB" />
+    <meta name="theme-color" content="#0F172A" />
     <script>
-      // طبّق الوضع المحفوظ (فاتح افتراضي) قبل ما التطبيق يتحمّل عشان ميحصلش وميض
+      // طبّق الوضع المحفوظ (داكن افتراضي) قبل ما التطبيق يتحمّل عشان ميحصلش وميض
       (function () {
         try {
-          var theme = localStorage.getItem('score-theme') || 'light';
-          if (theme === 'dark') document.documentElement.classList.add('dark');
-          else document.documentElement.classList.remove('dark');
-        } catch (e) {}
+          var theme = localStorage.getItem('score-theme') || 'dark';
+          if (theme === 'light') document.documentElement.classList.remove('dark');
+          else document.documentElement.classList.add('dark');
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -33,7 +35,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#F6F8FB] text-[#0F172A] antialiased selection:bg-[#F5B041]/25 selection:text-[#F5B041]">
+  <body class="bg-[#0F172A] text-[#F1F5F9] antialiased selection:bg-[#F5B041]/25 selection:text-[#F5B041]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
