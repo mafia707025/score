@@ -129,13 +129,13 @@ export function RegistrationSection({
 
             {confirmation ? (
               <div className="mt-6 space-y-5" role="status" aria-live="polite">
-                <div className="flex items-start gap-3 rounded-xl border border-[#2A3646] bg-[#171F29] p-4">
+                <div className="flex items-start gap-3 rounded-[16px] border border-[#F5B041]/25 bg-[#F5B041]/[0.07] p-4">
                   <CheckCircle2
                     className="mt-0.5 h-5 w-5 shrink-0 text-[#F5B041]"
                     aria-hidden="true"
                   />
                   <div className="text-sm leading-relaxed text-[#C9D3DF]">
-                    <p className="font-bold">تم تسجيلك بنجاح!</p>
+                    <p className="font-display text-base font-extrabold text-[#F2F5F9]">تم تسجيلك بنجاح!</p>
                     <p className="mt-1 text-xs text-[#C9D3DF]">
                       البطولة: <strong className="text-white">{confirmation.tournamentTitle}</strong>{' '}
                       · اللاعب: <strong className="text-white">{confirmation.playerName}</strong> ·
@@ -147,7 +147,7 @@ export function RegistrationSection({
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-[#0E141B] p-5">
+                <div className="rounded-[20px] border border-white/10 bg-[#11161E] p-5">
                   <p className="text-xs font-semibold text-[#94A2B3]">
                     حوّل رسوم الاشتراك على فودافون كاش على الرقم ده:
                   </p>
@@ -193,7 +193,7 @@ export function RegistrationSection({
                     target="_blank"
                     rel="noopener noreferrer"
                     data-testid="whatsapp-confirm-link"
-                    className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[#2A3646] px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-[#3A4350]"
+                    className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[#F5B041] px-5 py-3 text-sm font-extrabold text-[#0B0F14] transition-colors hover:bg-[#E5A032]"
                   >
                     <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
                     <span>ابعت صورة التحويل على واتساب</span>

@@ -74,7 +74,7 @@ export function TodaysMatchesSection({ matches, loading }: TodaysMatchesSectionP
                 className="rounded-[20px] border border-white/10 bg-[#11161E] p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 text-xs font-bold">
-                  <span className="text-[#F5B041]">{getRoundLabel(match.round)}</span>
+                  <span className="inline-flex items-center rounded-full border border-[#F5B041]/30 px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-[#F5B041]">{getRoundLabel(match.round)}</span>
                   <div className="flex items-center gap-4 text-[#94A2B3] tabular-nums">
                     <span className="inline-flex items-center gap-1">
                       <Clock className="h-3.5 w-3.5 text-[#F5B041]" aria-hidden="true" />
@@ -102,7 +102,7 @@ export function TodaysMatchesSection({ matches, loading }: TodaysMatchesSectionP
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-white/10 bg-[#0E141B] px-3 py-1 text-xs font-extrabold text-[#F5B041] tabular-nums">
+                  <div className="rounded-full border border-[#F5B041]/25 bg-[#F5B041]/[0.07] px-3 py-1 text-xs font-extrabold text-[#F5B041] tabular-nums">
                     {match.score1 !== null && match.score2 !== null
                       ? `${match.score1} - ${match.score2}`
                       : 'ضد'}

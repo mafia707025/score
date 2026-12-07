@@ -230,7 +230,10 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
         <div className="mt-5 rounded-2xl border border-white/10 bg-[#0E1116] p-4 sm:p-6">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 text-xs">
             <span className="font-bold text-white">{activeRegionMeta.subtitle}</span>
-            <span className="text-[#94A2B3]">
+            <span className="text-[#94A2B3] sm:hidden">
+              اختار الدور من التابات فوق — كل دور تحت بعضه
+            </span>
+            <span className="hidden text-[#94A2B3] sm:inline">
               اسحب بالجنب عشان تتابع طريق التأهل من اليمين للشمال ←
             </span>
           </div>
