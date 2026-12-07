@@ -79,7 +79,7 @@ export function HeaderBar({
             type="button"
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'بدّل للوضع الفاتح' : 'بدّل للوضع الداكن'}
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:border-gold hover:text-gold-dark"
+            className="hidden min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:border-gold hover:text-gold-dark min-[360px]:inline-flex"
           >
             {theme === 'dark' ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
           </button>
@@ -124,7 +124,7 @@ export function HeaderBar({
           ) : (
             <button type="button" onClick={onSignIn} className="btn-gold min-h-[40px] px-4 text-sm">
               <User className="h-4 w-4" aria-hidden="true" />
-              <span>دخول</span>
+              <span className="hidden min-[380px]:inline">دخول</span>
             </button>
           )}
 
@@ -157,6 +157,17 @@ export function HeaderBar({
               {link.label}
             </a>
           ))}
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              onToggleTheme();
+            }}
+            className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 text-sm font-bold text-ink hover:bg-surface-2 min-[360px]:hidden"
+          >
+            {theme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+            <span>{theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}</span>
+          </button>
           {user && (
             <button
               type="button"

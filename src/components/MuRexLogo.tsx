@@ -12,11 +12,11 @@ interface MuRexLogoProps {
 export function MuRexLogo({ compact = false }: MuRexLogoProps) {
   return (
     <span className="inline-flex items-center gap-2.5 select-none whitespace-nowrap shrink-0">
-      <MuRexMark className={compact ? 'h-8' : 'h-10'} />
+      <MuRexMark className={compact ? 'h-8' : 'h-8 sm:h-10'} />
       <span className="inline-flex flex-col items-start leading-none" dir="ltr">
         <span
           className={`font-brand font-extrabold italic tracking-[0.06em] text-ink ${
-            compact ? 'text-2xl' : 'text-[1.75rem]'
+            compact ? 'text-2xl' : 'text-2xl sm:text-[1.75rem]'
           }`}
         >
           MuRex
