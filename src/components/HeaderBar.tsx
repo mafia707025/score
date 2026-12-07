@@ -1,12 +1,20 @@
 import { useState } from 'react';
-import { LogOut, Menu, User, Wallet, X } from 'lucide-react';
+import { LogOut, Menu, Moon, Sun, User, Wallet, X } from 'lucide-react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
-import type { MyProfile } from '../lib/playerApi';
+import type { AppNotification, MyProfile } from '../lib/playerApi';
+import type { ThemeMode } from '../lib/theme';
+import { formatCoins } from '../utils/coins';
+import { NotificationsBell } from './NotificationsBell';
 import { ScoreShield } from './ScoreLogo';
 
 interface HeaderBarProps {
   user: SupabaseUser | null;
   profile: MyProfile | null;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
+  notifications: AppNotification[];
+  notificationsLoading: boolean;
+  onRefreshNotifications: () => void;
   onNavigate: (sectionId: string) => void;
   onSignIn: () => void;
   onSignOut: () => void;
@@ -16,10 +24,23 @@ const NAV_LINKS = [
   { id: 'tournaments', label: 'البطولات' },
   { id: 'booking', label: 'الحجز' },
   { id: 'balance', label: 'رصيدي' },
+  { id: 'store', label: 'المتجر' },
+  { id: 'profile', label: 'بروفايلي' },
   { id: 'progress', label: 'تقدمك' },
 ] as const;
 
-export function HeaderBar({ user, profile, onNavigate, onSignIn, onSignOut }: HeaderBarProps) {
+export function HeaderBar({
+  user,
+  profile,
+  theme,
+  onToggleTheme,
+  notifications,
+  notificationsLoading,
+  onRefreshNotifications,
+  onNavigate,
+  onSignIn,
+  onSignOut,
+}: HeaderBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const balance = profile?.balance ?? null;
   const shortName = profile?.fullName ?? (user?.email ? user.email.split('@')[0] : '');
@@ -30,7 +51,7 @@ export function HeaderBar({ user, profile, onNavigate, onSignIn, onSignOut }: He
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E3E9F1] bg-white/92 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-hairline bg-surface/92 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
         <a
           href="#tournaments"
@@ -42,12 +63,12 @@ export function HeaderBar({ user, profile, onNavigate, onSignIn, onSignOut }: He
           aria-label="SCORE"
         >
           <ScoreShield className="h-9" />
-          <span className="font-brand text-2xl font-extrabold italic tracking-[0.05em] text-[#0F172A]" dir="ltr">
+          <span className="font-brand text-2xl font-extrabold italic tracking-[0.05em] text-ink" dir="ltr">
             SCORE
           </span>
         </a>
 
-        <nav aria-label="التنقل الرئيسي" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="التنقل الرئيسي" className="hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((link) => (
             <a
               key={link.id}
@@ -56,7 +77,7 @@ export function HeaderBar({ user, profile, onNavigate, onSignIn, onSignOut }: He
                 e.preventDefault();
                 go(link.id);
               }}
-              className="rounded-full px-3 py-2 text-sm font-bold text-[#5C6B7F] transition-colors hover:bg-[#EEF2F7] hover:text-[#0F172A]"
+              className="rounded-full px-3 py-2 text-sm font-bold text-muted transition-colors hover:bg-surface-2 hover:text-ink"
             >
               {link.label}
             </a>
@@ -64,29 +85,46 @@ export function HeaderBar({ user, profile, onNavigate, onSignIn, onSignOut }: He
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'بدّل للوضع الفاتح' : 'بدّل للوضع الداكن'}
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:border-gold hover:text-gold-dark"
+          >
+            {theme === 'dark' ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
+          </button>
+
           {user ? (
             <>
+              <NotificationsBell
+                userId={user.id}
+                notifications={notifications}
+                loading={notificationsLoading}
+                onRefresh={onRefreshNotifications}
+              />
               <button
                 type="button"
                 onClick={() => go('balance')}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[rgba(245,176,65,0.14)] px-3 text-xs font-extrabold text-[#A86F0C] tabular-nums"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-gold/15 px-3 text-xs font-extrabold text-gold-dark tabular-nums"
                 aria-label="رصيدي"
               >
                 <Wallet className="h-4 w-4" aria-hidden="true" />
-                <span>
-                  {balance === null ? '—' : balance.toLocaleString('en-US')}
-                  <span className="mr-1 font-bold"> جنيه</span>
-                </span>
+                <span>{balance === null ? '—' : formatCoins(balance)}</span>
               </button>
-              <span className="hidden max-w-[120px] items-center gap-1.5 truncate rounded-full border border-[#E3E9F1] px-3 py-2 text-xs font-extrabold text-[#0F172A] sm:inline-flex">
-                <User className="h-4 w-4 shrink-0 text-[#A86F0C]" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={() => go('profile')}
+                className="hidden max-w-[120px] items-center gap-1.5 truncate rounded-full border border-hairline px-3 py-2 text-xs font-extrabold text-ink sm:inline-flex"
+                aria-label="بروفايلي"
+              >
+                <User className="h-4 w-4 shrink-0 text-gold-dark" aria-hidden="true" />
                 <span className="truncate">{shortName}</span>
-              </span>
+              </button>
               <button
                 type="button"
                 onClick={onSignOut}
                 aria-label="تسجيل الخروج"
-                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#E3E9F1] text-[#5C6B7F] transition-colors hover:border-[#F5B041] hover:text-[#A86F0C]"
+                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:border-gold hover:text-gold-dark"
               >
                 <LogOut className="h-4.5 w-4.5" aria-hidden="true" />
               </button>
@@ -103,7 +141,7 @@ export function HeaderBar({ user, profile, onNavigate, onSignIn, onSignOut }: He
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
             aria-expanded={menuOpen}
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[#E3E9F1] text-[#5C6B7F] md:hidden"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-hairline text-muted lg:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -111,7 +149,7 @@ export function HeaderBar({ user, profile, onNavigate, onSignIn, onSignOut }: He
       </div>
 
       {menuOpen && (
-        <nav aria-label="قائمة الأقسام" className="border-t border-[#E3E9F1] bg-white px-4 py-2 md:hidden">
+        <nav aria-label="قائمة الأقسام" className="border-t border-hairline bg-surface px-4 py-2 lg:hidden">
           {NAV_LINKS.map((link) => (
             <a
               key={link.id}
@@ -120,7 +158,7 @@ export function HeaderBar({ user, profile, onNavigate, onSignIn, onSignOut }: He
                 e.preventDefault();
                 go(link.id);
               }}
-              className="flex min-h-[44px] items-center rounded-xl px-3 text-sm font-bold text-[#0F172A] hover:bg-[#EEF2F7]"
+              className="flex min-h-[44px] items-center rounded-xl px-3 text-sm font-bold text-ink hover:bg-surface-2"
             >
               {link.label}
             </a>
@@ -132,7 +170,7 @@ export function HeaderBar({ user, profile, onNavigate, onSignIn, onSignOut }: He
                 setMenuOpen(false);
                 onSignOut();
               }}
-              className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 text-sm font-bold text-[#D64545] hover:bg-[#FDEEEE]"
+              className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 text-sm font-bold text-danger hover:bg-danger-bg"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               <span>تسجيل الخروج ({shortName})</span>

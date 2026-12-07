@@ -41,7 +41,7 @@ export function ScoreLogo({ compact = false }: ScoreLogoProps) {
 
       <span className="inline-flex flex-col items-start leading-none" dir="ltr">
         <span
-          className={`font-brand font-extrabold italic tracking-[0.06em] text-white ${
+          className={`font-brand font-extrabold italic tracking-[0.06em] text-ink ${
             compact ? 'text-2xl' : 'text-[1.75rem]'
           }`}
         >
@@ -50,7 +50,7 @@ export function ScoreLogo({ compact = false }: ScoreLogoProps) {
         {/* Slanted royal gold underline */}
         <span
           aria-hidden="true"
-          className="mt-0.5 block h-[3px] w-full bg-[#F5B041] -skew-x-[22deg]"
+          className="mt-0.5 block h-[3px] w-full bg-gold -skew-x-[22deg]"
         />
       </span>
     </span>

@@ -1,126 +1,268 @@
-import { ArrowDownLeft, ArrowUpRight, Loader2, LogIn, Wallet } from 'lucide-react';
-import type { User as SupabaseUser } from '@supabase/supabase-js';
-import type { BalanceTransaction, MyProfile } from '../lib/playerApi';
-import { WHATSAPP_DIRECT_URL } from '../data/constants';
+import { useState } from 'react';
+import { Banknote, History, Loader2, Package, Wallet } from 'lucide-react';
+import type { CashoutRequest, BalanceTransaction, MyProfile } from '../lib/playerApi';
+import { isValidCashNumber, requestCashout } from '../lib/playerApi';
+import { cashoutEgp, formatCoins, CASHOUT_MIN_COINS, RECHARGE_PACKAGES } from '../utils/coins';
+import { CASHOUT_STATUS_LABELS } from '../data/constants';
 import { formatArabicDateTime } from '../utils/championshipLogic';
 
 interface BalanceSectionProps {
-  user: SupabaseUser | null;
   profile: MyProfile | null;
   transactions: BalanceTransaction[];
-  loading: boolean;
-  onSignIn: () => void;
+  cashouts: CashoutRequest[];
+  loadingTransactions: boolean;
+  onCashoutRequested: () => void;
 }
 
-export function BalanceSection({ user, profile, transactions, loading, onSignIn }: BalanceSectionProps) {
+export function BalanceSection({
+  profile,
+  transactions,
+  cashouts,
+  loadingTransactions,
+  onCashoutRequested,
+}: BalanceSectionProps) {
+  const [coins, setCoins] = useState('100');
+  const [cashNumber, setCashNumber] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const balance = profile?.balance ?? 0;
+  const coinsNum = Number(coins) || 0;
+  const egp = cashoutEgp(coinsNum);
+  const cashNumberValid = isValidCashNumber(cashNumber);
+  const amountValid = Number.isInteger(coinsNum) && coinsNum >= CASHOUT_MIN_COINS && coinsNum <= balance;
+
+  const handleCashout = async () => {
+    if (!amountValid || !cashNumberValid) return;
+    setSubmitting(true);
+    setMessage(null);
+    try {
+      const res = await requestCashout(coinsNum, cashNumber);
+      setMessage({
+        type: 'ok',
+        text: `تم استلام طلبك — هتستلم ${res.egpAmount ?? egp} جنيه على رقمك، والطلب مستني لحد ما الإدارة ترسل الفلوس وتوافق.`,
+      });
+      setCoins('100');
+      setCashNumber('');
+      onCashoutRequested();
+    } catch (err) {
+      setMessage({ type: 'err', text: err instanceof Error ? err.message : 'الطلب مشتمش، حاول تاني.' });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <section id="balance" className="scroll-mt-20 py-10 sm:py-14">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <p className="text-xs font-extrabold tracking-wide text-[#A86F0C]">الرصيد</p>
-        <h2 className="font-display mt-1 text-2xl font-extrabold text-[#0F172A] sm:text-3xl">رصيدي</h2>
+        <p className="text-xs font-extrabold tracking-wide text-gold-dark">رصيدي</p>
+        <h2 className="font-display mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
+          رصيدك بالعملات
+        </h2>
 
-        {!user ? (
-          <div className="card mt-6 flex flex-col items-start gap-3 p-5 sm:p-6">
-            <p className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-              <LogIn className="h-4 w-4 text-[#F5B041]" aria-hidden="true" />
-              سجّل دخول عشان تشوف رصيدك وسجل الحركات.
-            </p>
-            <button type="button" onClick={onSignIn} className="btn-gold px-5 text-sm">
-              سجّل دخول
-            </button>
-          </div>
-        ) : (
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-[280px_1fr]">
-            <div className="card flex flex-col justify-between p-5">
+        <div className="mt-6 grid gap-4 lg:grid-cols-2">
+          {/* رصيدك الحالي */}
+          <div className="card p-5 sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gold/15 text-gold-dark">
+                <Wallet className="h-5 w-5" aria-hidden="true" />
+              </span>
               <div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#5C6B7F]">
-                  <Wallet className="h-4 w-4 text-[#F5B041]" aria-hidden="true" />
-                  الرصيد الحالي
-                </span>
-                {!loading && profile && profile.balance === null ? (
-                  <div className="mt-2">
-                    <p className="font-brand text-3xl font-extrabold text-[#5C6B7F]">—</p>
-                    <p className="mt-1 text-xs font-bold text-[#D64545]">
-                      مش قادرين نقرا رصيدك دلوقتي. حدّث الصفحة، ولو فضلت زي ما هي كلّمنا على واتساب
-                      ومتحاولش تحجز قبل ما الرصيد يظهر.
+                <p className="text-xs font-bold text-muted">رصيدك الحالي</p>
+                <p className="font-brand text-3xl font-extrabold tabular-nums text-ink">
+                  {formatCoins(balance)}
+                </p>
+              </div>
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-muted">
+              كل حاجة في الموقع بالعملات: اشتراك البطولات، جوائز البطولات،
+              والشراء من المتجر. الشحن بيكون عن طريق الإدارة أو وكيل الشحن —
+              ابعت للمشرف كود حسابك ({profile?.code ?? '—'}) وقيمة الشحن.
+            </p>
+            <p className="mt-2 text-sm font-bold text-muted">
+              1 عملة = 1 جنيه وقت الشراء.
+            </p>
+
+            <div className="mt-5 border-t border-hairline pt-4">
+              <p className="inline-flex items-center gap-1.5 text-sm font-extrabold text-ink">
+                <Package className="h-4 w-4 text-gold" aria-hidden="true" />
+                باقات الشحن
+              </p>
+              <ul className="mt-3 grid grid-cols-2 gap-2">
+                {RECHARGE_PACKAGES.map((pkg) => (
+                  <li key={pkg.coins} className="rounded-xl border border-hairline bg-canvas px-3 py-2.5 text-center">
+                    <p className="text-sm font-extrabold tabular-nums text-ink">
+                      {formatCoins(pkg.coins)}
                     </p>
-                    <a
-                      href={WHATSAPP_DIRECT_URL}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-2 inline-block text-xs font-extrabold text-[#A86F0C] underline"
-                    >
-                      كلّمنا على واتساب
-                    </a>
-                  </div>
-                ) : (
-                  <p className="font-brand mt-2 text-4xl font-extrabold tabular-nums text-[#0F172A]">
-                    {loading ? '—' : (profile?.balance ?? 0).toLocaleString('en-US')}
-                    <span className="font-sans text-sm font-bold text-[#5C6B7F]"> جنيه</span>
-                  </p>
-                )}
-              </div>
-              <div className="mt-4 border-t border-[#E3E9F1] pt-3 text-xs font-bold text-[#5C6B7F]">
-                <p>
-                  كود اللاعب:{' '}
-                  <span className="font-brand text-base tracking-wide text-[#0F172A]" dir="ltr">
-                    {profile?.code ?? '—'}
-                  </span>
+                    {pkg.bonus > 0 ? (
+                      <p className="mt-0.5 text-xs font-bold text-success">
+                        +{formatCoins(pkg.bonus)} هدية
+                      </p>
+                    ) : (
+                      <p className="mt-0.5 text-xs font-bold text-muted">من غير هدية</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* اسحب رصيدك فلوس */}
+          <div className="card p-5 sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gold/15 text-gold-dark">
+                <Banknote className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-lg font-extrabold text-ink">اسحب رصيدك فلوس</p>
+                <p className="text-xs font-bold text-muted">
+                  الحد الأدنى {CASHOUT_MIN_COINS} عملة — 1 عملة = 0.80 جنيه
                 </p>
-                <p className="mt-1">الشحن بيتم من الإدارة أو وكيل الشحن، مش من الموقع.</p>
               </div>
             </div>
 
-            <div className="card p-5">
-              <p className="text-sm font-extrabold text-[#0F172A]">سجل الشحن والخصم</p>
+            <div className="mt-4 space-y-3">
+              <label className="block">
+                <span className="text-xs font-extrabold text-muted">عدد العملات</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={CASHOUT_MIN_COINS}
+                  max={Math.max(CASHOUT_MIN_COINS, Math.floor(balance))}
+                  value={coins}
+                  onChange={(e) => setCoins(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-hairline bg-surface px-3 py-3 text-sm font-bold tabular-nums text-ink placeholder:text-placeholder focus:border-gold focus:outline-none"
+                />
+              </label>
+              <label className="block">
+                <span className="text-xs font-extrabold text-muted">رقم فودافون كاش</span>
+                <input
+                  type="tel"
+                  inputMode="tel"
+                  dir="ltr"
+                  value={cashNumber}
+                  onChange={(e) => setCashNumber(e.target.value)}
+                  placeholder="01xxxxxxxxx"
+                  className="mt-1.5 w-full rounded-xl border border-hairline bg-surface px-3 py-3 text-left text-sm font-bold tabular-nums text-ink placeholder:text-placeholder focus:border-gold focus:outline-none"
+                />
+              </label>
 
-              {loading ? (
-                <p className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#5C6B7F]">
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  بنجيب حركاتك...
+              <p className="rounded-xl bg-canvas px-4 py-3 text-sm font-bold text-ink tabular-nums">
+                هتستلم: <strong>{egp} جنيه</strong> ({coinsNum || 0} عملة × 0.80)
+              </p>
+
+              {coinsNum > 0 && coinsNum < CASHOUT_MIN_COINS && (
+                <p className="text-xs font-bold text-danger">
+                  الحد الأدنى للسحب {CASHOUT_MIN_COINS} عملة.
                 </p>
-              ) : transactions.length === 0 ? (
-                <p className="mt-4 text-sm text-[#5C6B7F]">مفيش حركات على رصيدك لسه.</p>
-              ) : (
-                <ul className="mt-3 divide-y divide-[#E3E9F1]">
-                  {transactions.map((tx) => {
-                    const isIn = tx.direction === 'in';
-                    const Icon = isIn ? ArrowDownLeft : ArrowUpRight;
-                    return (
-                      <li key={tx.id} className="flex items-center justify-between gap-3 py-3">
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <span
-                            className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-                              isIn ? 'bg-[#E9F7F0] text-[#1F8A5B]' : 'bg-[#FDEEEE] text-[#D64545]'
-                            }`}
-                          >
-                            <Icon className="h-4 w-4" aria-hidden="true" />
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-bold text-[#0F172A]">
-                              {tx.label ?? (isIn ? 'شحن رصيد' : 'خصم')}
-                            </span>
-                            <span className="block text-[11px] font-semibold text-[#5C6B7F] tabular-nums">
-                              {formatArabicDateTime(tx.createdAtISO)}
-                            </span>
-                          </span>
-                        </span>
-                        <span
-                          className={`shrink-0 text-sm font-extrabold tabular-nums ${
-                            isIn ? 'text-[#1F8A5B]' : 'text-[#D64545]'
-                          }`}
-                        >
-                          {isIn ? '+' : '−'}
-                          {(tx.amount ?? 0).toLocaleString('en-US')}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
               )}
+              {coinsNum > balance && (
+                <p className="text-xs font-bold text-danger">العدد ده أكبر من رصيدك.</p>
+              )}
+              {cashNumber && !cashNumberValid && (
+                <p className="text-xs font-bold text-danger">
+                  اكتب رقم فودافون كاش صحيح (11 رقم وبيبدأ بـ 01).
+                </p>
+              )}
+
+              {message && (
+                <p
+                  role="status"
+                  className={`rounded-xl px-4 py-3 text-sm font-bold ${
+                    message.type === 'ok' ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger'
+                  }`}
+                >
+                  {message.text}
+                </p>
+              )}
+
+              <button
+                type="button"
+                onClick={() => void handleCashout()}
+                disabled={submitting || !amountValid || !cashNumberValid}
+                className="btn-gold w-full text-sm"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    بنبعت الطلب...
+                  </>
+                ) : (
+                  'ابعت طلب السحب'
+                )}
+              </button>
+
+              <p className="text-[11px] font-semibold leading-relaxed text-muted">
+                الطلب هيفضل "مستني" لحد ما الإدارة ترسل الفلوس على رقمك وتوافق عليه —
+                والخصم من رصيدك بيحصل لما الطلب يتوافق عليه بس.
+              </p>
             </div>
+          </div>
+        </div>
+
+        {/* طلبات السحب */}
+        {cashouts.length > 0 && (
+          <div className="card mt-4 p-5 sm:p-6">
+            <p className="text-sm font-extrabold text-ink">طلبات السحب بتاعتك</p>
+            <ul className="mt-3 divide-y divide-hairline">
+              {cashouts.map((c) => (
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
+                  <span className="font-bold text-ink tabular-nums">
+                    {formatCoins(c.coins)} — {c.egpAmount ?? ''} جنيه
+                  </span>
+                  <span className="text-xs font-bold text-muted tabular-nums">
+                    {formatArabicDateTime(c.createdAtISO)}
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
+                      c.status === 'paid'
+                        ? 'bg-success-bg text-success'
+                        : c.status === 'rejected'
+                          ? 'bg-danger-bg text-danger'
+                          : 'bg-gold/15 text-gold-dark'
+                    }`}
+                  >
+                    {CASHOUT_STATUS_LABELS[c.status as keyof typeof CASHOUT_STATUS_LABELS] ?? 'مستني'}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
+
+        {/* سجل الرصيد */}
+        <div className="card mt-4 p-5 sm:p-6">
+          <p className="inline-flex items-center gap-1.5 text-sm font-extrabold text-ink">
+            <History className="h-4 w-4 text-gold" aria-hidden="true" />
+            سجل رصيدك
+          </p>
+          {loadingTransactions ? (
+            <p className="mt-3 text-sm font-bold text-muted">بنجيب سجل رصيدك...</p>
+          ) : transactions.length === 0 ? (
+            <p className="mt-3 text-sm font-bold text-muted">
+              مفيش حركات على رصيدك لسه — أول شحن أو خصم هيظهر هنا.
+            </p>
+          ) : (
+            <ul className="mt-3 divide-y divide-hairline">
+              {transactions.map((tx) => (
+                <li key={tx.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <span className="text-sm font-bold text-ink">{tx.label}</span>
+                  <span className="text-xs font-bold text-muted tabular-nums">
+                    {formatArabicDateTime(tx.createdAtISO)}
+                  </span>
+                  <span
+                    className={`text-sm font-extrabold tabular-nums ${
+                      tx.direction === 'in' ? 'text-success' : 'text-danger'
+                    }`}
+                  >
+                    {tx.direction === 'in' ? '+' : tx.direction === 'out' ? '−' : ''}
+                    {formatCoins(tx.amount)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </section>
   );

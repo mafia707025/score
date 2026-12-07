@@ -8,19 +8,8 @@ interface AuthModalProps {
   onClose: () => void;
 }
 
-function friendlyOAuthError(message: string): string {
-  const lower = message.toLowerCase();
-  if (lower.includes('provider') && lower.includes('not enabled')) {
-    return 'الدخول بجوجل لسه مش مفعّل. كلّمنا على واتساب ونفعّلهولك.';
-  }
-  if (lower.includes('popup') || lower.includes('closed')) {
-    return 'اتقفلت نافذة جوجل قبل ما تخلص — جرّب تاني.';
-  }
-  if (lower.includes('network') || lower.includes('fetch')) {
-    return 'مفيش اتصال بالإنترنت — تحقق من الشبكة وحاول تاني.';
-  }
-  return 'الدخول بجوجل مش شغال دلوقتي — جرّب تاني بعد شوية.';
-}
+/** أي فشل في الدخول بيعرض الرسالة الثابتة دي بس — من غير تفاصيل تقنية. */
+export const LOGIN_ERROR_MESSAGE = 'حصل مشكلة في الدخول، جرّب تاني';
 
 export function AuthModal({ open, onClose }: AuthModalProps) {
   const [error, setError] = useState('');
@@ -39,9 +28,9 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
           queryParams: { prompt: 'select_account' },
         },
       });
-      if (oauthError) setError(friendlyOAuthError(oauthError.message));
+      if (oauthError) setError(LOGIN_ERROR_MESSAGE);
     } catch {
-      setError('الدخول بجوجل مش شغال دلوقتي — جرّب تاني بعد شوية.');
+      setError(LOGIN_ERROR_MESSAGE);
     } finally {
       setSubmitting(false);
     }
@@ -56,13 +45,13 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl sm:p-7"
+        className="w-full max-w-md rounded-t-3xl bg-surface p-6 shadow-2xl sm:rounded-3xl sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-display text-2xl font-extrabold leading-tight text-[#0F172A]">ادخل بجوجل</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#5C6B7F]">
+            <h2 className="font-display text-2xl font-extrabold leading-tight text-ink">ادخل بجوجل</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">
               من غير كلمة سر. اختار حساب جوجل وخلاص.
             </p>
           </div>
@@ -70,7 +59,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#5C6B7F] transition-colors hover:bg-[#EEF2F7]"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -80,7 +69,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
           type="button"
           onClick={() => void handleGoogleSignIn()}
           disabled={submitting}
-          className="mt-6 flex min-h-[56px] w-full items-center justify-center gap-3 rounded-2xl border border-[#E3E9F1] bg-white px-6 py-3.5 text-base font-extrabold text-[#0F172A] transition-colors hover:border-[#F5B041] disabled:opacity-60"
+          className="mt-6 flex min-h-[56px] w-full items-center justify-center gap-3 rounded-2xl border border-hairline bg-surface px-6 py-3.5 text-base font-extrabold text-ink transition-colors hover:border-gold disabled:opacity-60"
         >
           {submitting ? (
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
@@ -108,14 +97,14 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
         </button>
 
         {error && (
-          <p role="alert" className="mt-4 rounded-xl bg-[#FDEEEE] px-4 py-3 text-xs font-bold leading-relaxed text-[#D64545]">
+          <p role="alert" className="mt-4 rounded-xl bg-danger-bg px-4 py-3 text-xs font-bold leading-relaxed text-danger">
             {error}
           </p>
         )}
 
-        <div className="mt-5 flex items-start gap-2.5 rounded-2xl bg-[#F6F8FB] px-4 py-3">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#F5B041]" aria-hidden="true" />
-          <p className="text-xs leading-relaxed text-[#5C6B7F]">
+        <div className="mt-5 flex items-start gap-2.5 rounded-2xl bg-canvas px-4 py-3">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+          <p className="text-xs leading-relaxed text-muted">
             بناخد اسمك وإيميلك من جوجل بس. رقم الموبايل بنطلبه بعد كده مرة واحدة.
           </p>
         </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Loader2, UserRound, X } from 'lucide-react';
+import { Gamepad2, Loader2, UserRound, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { isProfileComplete, isValidPhone, saveMyProfile, type MyProfile } from '../lib/playerApi';
 
@@ -24,6 +24,7 @@ function suggestedName(user: User | null): string {
 export function ProfileModal({ open, user, profile, onClose, onSaved }: ProfileModalProps) {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [gameHandle, setGameHandle] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -31,8 +32,9 @@ export function ProfileModal({ open, user, profile, onClose, onSaved }: ProfileM
     if (!open) return;
     setFullName(profile?.fullName ?? suggestedName(user));
     setPhone(profile?.phone ?? '');
+    setGameHandle(profile?.gameHandle ?? '');
     setError('');
-  }, [open, profile?.fullName, profile?.phone, user]);
+  }, [open, profile?.fullName, profile?.phone, profile?.gameHandle, user]);
 
   if (!open) return null;
 
@@ -46,7 +48,7 @@ export function ProfileModal({ open, user, profile, onClose, onSaved }: ProfileM
       return;
     }
     if (!isValidPhone(phone)) {
-      setError('اكتب رقم موبايل صح (مثال: 01060291032).');
+      setError('اكتب رقم موبايل صح (مثال: 01xxxxxxxxx).');
       return;
     }
     if (!user) {
@@ -56,7 +58,7 @@ export function ProfileModal({ open, user, profile, onClose, onSaved }: ProfileM
 
     setSaving(true);
     try {
-      await saveMyProfile(user.id, { fullName: cleanName, phone });
+      await saveMyProfile(user.id, { fullName: cleanName, phone, gameHandle });
       onSaved();
       onClose();
     } catch (err) {
@@ -75,70 +77,85 @@ export function ProfileModal({ open, user, profile, onClose, onSaved }: ProfileM
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl"
+        className="w-full max-w-md rounded-t-3xl bg-surface p-6 shadow-2xl sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[rgba(245,176,65,0.16)] text-[#A86F0C]">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[rgba(245,176,65,0.16)] text-gold-dark">
               <UserRound className="h-5 w-5" aria-hidden="true" />
             </span>
-            <h2 className="font-display text-lg font-extrabold text-[#0F172A]">بياناتك</h2>
+            <h2 className="font-display text-lg font-extrabold text-ink">بياناتك</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#5C6B7F] hover:bg-[#EEF2F7]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-surface-2"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-[#5C6B7F]">
+        <p className="mt-3 text-xs leading-relaxed text-muted">
           محتاجين اسمك ورقم موبايلك عشان نحجز مكانك في البطولة.
           {profile?.code ? ` كود حسابك: ${profile.code}` : ''}
         </p>
 
         <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
           <label className="block">
-            <span className="mb-1.5 block text-sm font-bold text-[#0F172A]">الاسم الكامل</span>
+            <span className="mb-1.5 block text-sm font-bold text-ink">الاسم الكامل</span>
             <input
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="مثال: أحمد سامي محمود"
               autoComplete="name"
-              className="min-h-[48px] w-full rounded-xl border border-[#E3E9F1] bg-white px-4 text-sm text-[#0F172A] placeholder:text-[#93A1B3] focus:border-[#F5B041] focus:outline-none"
+              className="min-h-[48px] w-full rounded-xl border border-hairline bg-surface px-4 text-sm text-ink placeholder:text-placeholder focus:border-gold focus:outline-none"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1.5 block text-sm font-bold text-[#0F172A]">رقم الموبايل (واتساب)</span>
+            <span className="mb-1.5 block text-sm font-bold text-ink">رقم الموبايل (واتساب)</span>
             <input
               type="tel"
               dir="ltr"
               inputMode="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="01060291032"
+              placeholder="01xxxxxxxxx"
               autoComplete="tel"
-              className="min-h-[48px] w-full rounded-xl border border-[#E3E9F1] bg-white px-4 text-left text-sm text-[#0F172A] placeholder:text-[#93A1B3] focus:border-[#F5B041] focus:outline-none"
+              className="min-h-[48px] w-full rounded-xl border border-hairline bg-surface px-4 text-left text-sm text-ink placeholder:text-placeholder focus:border-gold focus:outline-none"
+            />
+          </label>
+
+          <label className="block">
+            <span className="mb-1.5 inline-flex items-center gap-1.5 text-sm font-bold text-ink">
+              <Gamepad2 className="h-4 w-4 text-gold" aria-hidden="true" />
+              اسمك داخل اللعبة (اختياري)
+            </span>
+            <input
+              type="text"
+              dir="ltr"
+              value={gameHandle}
+              onChange={(e) => setGameHandle(e.target.value)}
+              placeholder="مثال: Ahmed_FC_99"
+              className="min-h-[48px] w-full rounded-xl border border-hairline bg-surface px-4 text-left text-sm text-ink placeholder:text-placeholder focus:border-gold focus:outline-none"
             />
           </label>
 
           <div>
-            <span className="mb-1.5 block text-sm font-bold text-[#0F172A]">البريد الإلكتروني</span>
+            <span className="mb-1.5 block text-sm font-bold text-ink">البريد الإلكتروني</span>
             <p
               dir="ltr"
-              className="min-h-[48px] w-full rounded-xl bg-[#F6F8FB] px-4 py-3 text-left text-sm text-[#5C6B7F]"
+              className="min-h-[48px] w-full rounded-xl bg-canvas px-4 py-3 text-left text-sm text-muted"
             >
               {user?.email ?? '—'}
             </p>
           </div>
 
           {error && (
-            <p role="alert" className="rounded-xl bg-[#FDEEEE] px-4 py-3 text-xs font-bold text-[#D64545]">
+            <p role="alert" className="rounded-xl bg-danger-bg px-4 py-3 text-xs font-bold text-danger">
               {error}
             </p>
           )}

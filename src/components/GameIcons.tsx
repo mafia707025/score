@@ -52,7 +52,7 @@ export function MuRexLaurelLogo() {
         dir="ltr"
         className="font-brand text-2xl font-extrabold tracking-wide text-white leading-none"
       >
-        SC<span className="text-[#F5B041]">ORE</span>
+        SC<span className="text-gold">ORE</span>
       </span>
     </div>
   );
@@ -118,6 +118,39 @@ export function GamepadIcon({ className = 'h-11 w-11' }: { className?: string })
   );
 }
 
+export function FcMobileIcon({ className = 'h-11 w-11' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={className}
+    >
+      <circle cx="24" cy="24" r="21" fill="#101318" stroke="#F5B041" strokeWidth="2.2" />
+      <path
+        d="M24 15.5L31 20.5L28.5 29H19.5L17 20.5L24 15.5Z"
+        fill="#FFFFFF"
+        stroke="#0B0F14"
+        strokeWidth="1"
+      />
+      <path
+        d="M24 15.5V9M31 20.5L37 17.5M28.5 29L31.5 35.5M19.5 29L16.5 35.5M17 20.5L11 17.5"
+        stroke="#FFFFFF"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M12 13C15.2 9.2 20 7.2 25.5 7.5"
+        stroke="#FFFFFF"
+        strokeOpacity="0.28"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function GameCategoryIcon({
   category,
   className = 'h-10 w-10',
@@ -125,6 +158,6 @@ export function GameCategoryIcon({
   category: GameCategory;
   className?: string;
 }) {
-  if (category === 'playstation') return <GamepadIcon className={className} />;
+  if (category === 'fc-mobile') return <FcMobileIcon className={className} />;
   return <EightBallIcon className={className} />;
 }
