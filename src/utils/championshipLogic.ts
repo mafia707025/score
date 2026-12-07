@@ -1,7 +1,3 @@
-import {
-  VODAFONE_CASH_NUMBER,
-  WHATSAPP_INTERNATIONAL_NUMBER,
-} from '../data/constants';
 import type {
   BracketRoundKey,
   BracketSlot,
@@ -54,22 +50,23 @@ export const BRACKET_ROUNDS: {
 export function normalizeGameCategory(raw: string | null | undefined): GameCategory {
   const val = (raw ?? '').trim().toLowerCase();
   if (
-    val.includes('play') ||
-    val.includes('ps') ||
     val.includes('fifa') ||
-    val.includes('pes') ||
+    val.includes('فيفا') ||
+    val.includes('fc mobile') ||
+    val.includes('fc موبايل') ||
     val.includes('fc') ||
-    val.includes('بلاي')
+    val.includes('pes') ||
+    val.includes('بلاي') ||
+    val.includes('play')
   ) {
-    return 'playstation';
+    return 'fc-mobile';
   }
-  return 'billiards';
+  return 'pool';
 }
 
 export function getGameCategoryLabel(category: GameCategory): string {
-  if (category === 'playstation') return 'بلايستيشن';
-  
-  return 'بلياردو';
+  if (category === 'fc-mobile') return 'فيفا موبايل';
+  return 'بلياردو موبايل';
 }
 
 export function getParticipantUnitLabel(category: GameCategory): string {
@@ -102,21 +99,8 @@ export function isSafeHttpUrl(url: string | null | undefined): boolean {
 
 export function buildTournamentList(
   tournaments: TournamentRow[],
-  registrations: PublicRegistrationRow[],
+  countsByTournament: Map<string, { confirmed: number; registered: number }>,
 ): TournamentItem[] {
-  const countsByTournament = new Map<string, { confirmed: number; registered: number }>();
-
-  for (const reg of registrations) {
-    const tId = String(reg.tournament_id);
-    const status = normalizeRegistrationStatus(reg.payment_status);
-    if (status === 'cancelled') continue;
-    const prev = countsByTournament.get(tId) ?? { confirmed: 0, registered: 0 };
-    prev.registered += 1;
-    if (status === 'confirmed') {
-      prev.confirmed += 1;
-    }
-    countsByTournament.set(tId, prev);
-  }
 
   const items: TournamentItem[] = tournaments.map((row) => {
     const id = String(row.id);
@@ -138,7 +122,7 @@ export function buildTournamentList(
     return {
       id,
       title: row.title ?? 'بطولة SCORE في الفيوم',
-      gameType: row.game_type ?? 'billiards',
+      gameType: row.game_type ?? 'بلياردو موبايل',
       category: normalizeGameCategory(row.game_type),
       location: row.location ?? 'الفيوم',
       dateTimeISO: row.date_time ?? '',
@@ -572,42 +556,6 @@ export function normalizeDigits(input: string): string {
       return ch;
     })
     .join('');
-}
-
-export function validateIndividualRegistration(
-  input: PlayerRegistrationInput,
-): PlayerRegistrationErrors {
-  const errors: PlayerRegistrationErrors = {};
-
-  if (!input.playerName.trim() || input.playerName.trim().length < 2) {
-    errors.playerName = 'اكتب اسمك الكامل صح';
-  }
-
-  const cleanedPhone = normalizeDigits(input.whatsapp).replace(/[\s\-()+]/g, '');
-  const isValidPhone = /^(01[0125]\d{8}|201[0125]\d{8}|\d{10,15})$/.test(cleanedPhone);
-  if (!cleanedPhone || !isValidPhone) {
-    errors.whatsapp = 'اكتب رقم واتساب صح (مثال: 01060291032)';
-  }
-
-  return errors;
-}
-
-export function buildIndividualWhatsAppUrl(params: {
-  tournamentTitle: string;
-  playerName: string;
-  whatsapp: string;
-  entryFee: number;
-}): string {
-  const lines = [
-    'السلام عليكم، عايز أأكد تسجيلي في بطولة SCORE:',
-    `البطولة: ${params.tournamentTitle}`,
-    `الاسم: ${params.playerName}`,
-    `رقم الواتساب: ${params.whatsapp}`,
-    `رسوم الاشتراك: ${params.entryFee} جنيه`,
-    `هحوّل على فودافون كاش ${VODAFONE_CASH_NUMBER} وهبعت صورة التحويل دلوقتي.`,
-  ];
-
-  return `https://wa.me/${WHATSAPP_INTERNATIONAL_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
 export interface TournamentCountdown {

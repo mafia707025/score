@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import type { PublicRegistrationRow, RawMatchRow, TournamentRow } from '../types';
 import {
   buildFullKnockoutBracket,
-  buildIndividualWhatsAppUrl,
   buildTournamentList,
   calculateTournamentCountdown,
   filterTodaysMatches,
@@ -12,16 +11,15 @@ import {
   mapPublicPlayers,
   mapRawMatchRow,
   normalizeGameCategory,
-  validateIndividualRegistration,
 } from './championshipLogic';
 
 test('buildTournamentList and filterTournamentsByGame categorize both games and sort open/nearest first', () => {
   const tournaments: TournamentRow[] = [
     {
-      id: 'ps-1',
-      title: 'بطولة بلايستيشن الفيوم',
-      game_type: 'playstation',
-      location: 'كافيه الأبطال بالفيوم',
+      id: 'fc-1',
+      title: 'بطولة فيفا موبايل',
+      game_type: 'فيفا موبايل',
+      location: 'أونلاين',
       date_time: '2026-12-06T17:00:00Z',
       max_spots: 16,
       entry_fee: 50,
@@ -29,10 +27,10 @@ test('buildTournamentList and filterTournamentsByGame categorize both games and 
       status: 'full',
     },
     {
-      id: 'bill-64',
-      title: 'بطولة الفيوم الكبرى للبلياردو',
-      game_type: 'billiards',
-      location: 'صالة النخبة بالفيوم',
+      id: 'pool-64',
+      title: 'بطولة بلياردو موبايل الكبرى',
+      game_type: 'بلياردو موبايل',
+      location: 'أونلاين',
       date_time: '2026-12-10T18:00:00Z',
       max_spots: 64,
       entry_fee: 100,
@@ -41,28 +39,28 @@ test('buildTournamentList and filterTournamentsByGame categorize both games and 
     },
   ];
 
-  const regs: PublicRegistrationRow[] = [
-    { id: 1, tournament_id: 'bill-64', captain_name: 'أحمد سامي', team_name: 'أحمد سامي', payment_status: 'confirmed', created_at: '2026-12-03T10:00:00Z' },
-    { id: 2, tournament_id: 'bill-64', captain_name: 'كريم حسن', team_name: 'كريم حسن', payment_status: 'pending', created_at: '2026-12-03T10:05:00Z' },
-    { id: 3, tournament_id: 'bill-64', captain_name: 'محمود علي', team_name: 'محمود علي', payment_status: 'cancelled', created_at: '2026-12-03T10:10:00Z' },
-  ];
+  // العدّاد بييجي من RPC tournament_spots على السيرفر
+  const counts = new Map<string, { confirmed: number; registered: number }>([
+    ['pool-64', { confirmed: 2, registered: 2 }],
+  ]);
 
-  const list = buildTournamentList(tournaments, regs);
+  const list = buildTournamentList(tournaments, counts);
   assert.equal(list.length, 2);
   // Open nearest date first, full at bottom
-  assert.equal(list[0].id, 'bill-64');
-  assert.equal(list[1].id, 'ps-1');
-  
-  assert.equal(list[0].registeredCount, 2);
-  assert.equal(list[0].confirmedCount, 1);
-  assert.equal(list[0].remainingSpots, 63);
+  assert.equal(list[0].id, 'pool-64');
+  assert.equal(list[1].id, 'fc-1');
 
-  assert.equal(filterTournamentsByGame(list, 'billiards').length, 1);
-  assert.equal(filterTournamentsByGame(list, 'playstation').length, 1);
+  assert.equal(list[0].registeredCount, 2);
+  assert.equal(list[0].confirmedCount, 2);
+  assert.equal(list[0].remainingSpots, 62);
+
+  assert.equal(filterTournamentsByGame(list, 'pool').length, 1);
+  assert.equal(filterTournamentsByGame(list, 'fc-mobile').length, 1);
   assert.equal(filterTournamentsByGame(list, 'all').length, 2);
-  assert.equal(normalizeGameCategory('بلياردو'), 'billiards');
-  assert.equal(normalizeGameCategory('بلايستيشن'), 'playstation');
-  assert.equal(normalizeGameCategory('كرة خماسي'), 'billiards');
+  assert.equal(normalizeGameCategory('بلياردو موبايل'), 'pool');
+  assert.equal(normalizeGameCategory('فيفا موبايل'), 'fc-mobile');
+  assert.equal(normalizeGameCategory('8 Ball Pool'), 'pool');
+  assert.equal(normalizeGameCategory('FC Mobile'), 'fc-mobile');
 });
 
 test('mapPublicPlayers exposes only player names and status with zero phone fields', () => {
@@ -141,23 +139,9 @@ test('filterTodaysMatches filters strictly to today date', () => {
   assert.equal(todays[0].id, '1');
 });
 
-test('validateIndividualRegistration and buildIndividualWhatsAppUrl enforce validation and use 01060291032', () => {
-  const err = validateIndividualRegistration({ playerName: 'أ', whatsapp: '123' });
-  assert.ok(err.playerName);
-  assert.ok(err.whatsapp);
-
-  const ok = validateIndividualRegistration({ playerName: 'أحمد سامي', whatsapp: '٠١٠٩٨٧٦٥٤٣٢' });
-  assert.deepEqual(ok, {});
-
-  const url = buildIndividualWhatsAppUrl({
-    tournamentTitle: 'بطولة الفيوم الكبرى للبلياردو',
-    playerName: 'أحمد سامي',
-    whatsapp: '01098765432',
-    entryFee: 100,
-  });
-  assert.ok(url.startsWith('https://wa.me/201060291032?text='));
-  assert.ok(decodeURIComponent(url).includes('01060291032'));
+test('isSafeHttpUrl rejects javascript: URLs', () => {
   assert.equal(isSafeHttpUrl('javascript:alert(1)'), false);
+  assert.equal(isSafeHttpUrl('https://example.com'), true);
 });
 
 test('calculateTournamentCountdown computes days, hours, and minutes accurately from date_time', () => {
