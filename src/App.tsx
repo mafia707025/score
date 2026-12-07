@@ -169,6 +169,7 @@ export default function App() {
           onSignIn={() => setAuthOpen(true)}
           onCompleteProfile={() => setProfileOpen(true)}
           onBooked={() => void handleBooked()}
+          onRefreshAccount={() => loadAccount(user)}
         />
 
         <BalanceSection

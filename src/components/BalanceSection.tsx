@@ -1,6 +1,7 @@
 import { ArrowDownLeft, ArrowUpRight, Loader2, LogIn, Wallet } from 'lucide-react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import type { BalanceTransaction, MyProfile } from '../lib/playerApi';
+import { WHATSAPP_DIRECT_URL } from '../data/constants';
 import { formatArabicDateTime } from '../utils/championshipLogic';
 
 interface BalanceSectionProps {
@@ -36,10 +37,28 @@ export function BalanceSection({ user, profile, transactions, loading, onSignIn 
                   <Wallet className="h-4 w-4 text-[#F5B041]" aria-hidden="true" />
                   الرصيد الحالي
                 </span>
-                <p className="font-brand mt-2 text-4xl font-extrabold tabular-nums text-[#0F172A]">
-                  {loading ? '—' : (profile?.balance ?? 0).toLocaleString('en-US')}
-                  <span className="font-sans text-sm font-bold text-[#5C6B7F]"> جنيه</span>
-                </p>
+                {!loading && profile && profile.balance === null ? (
+                  <div className="mt-2">
+                    <p className="font-brand text-3xl font-extrabold text-[#5C6B7F]">—</p>
+                    <p className="mt-1 text-xs font-bold text-[#D64545]">
+                      مش قادرين نقرا رصيدك دلوقتي. حدّث الصفحة، ولو فضلت زي ما هي كلّمنا على واتساب
+                      ومتحاولش تحجز قبل ما الرصيد يظهر.
+                    </p>
+                    <a
+                      href={WHATSAPP_DIRECT_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 inline-block text-xs font-extrabold text-[#A86F0C] underline"
+                    >
+                      كلّمنا على واتساب
+                    </a>
+                  </div>
+                ) : (
+                  <p className="font-brand mt-2 text-4xl font-extrabold tabular-nums text-[#0F172A]">
+                    {loading ? '—' : (profile?.balance ?? 0).toLocaleString('en-US')}
+                    <span className="font-sans text-sm font-bold text-[#5C6B7F]"> جنيه</span>
+                  </p>
+                )}
               </div>
               <div className="mt-4 border-t border-[#E3E9F1] pt-3 text-xs font-bold text-[#5C6B7F]">
                 <p>
