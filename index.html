@@ -3,6 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- سياسة أمان المحتوى (CSP) — GitHub Pages مبيقدرش يبعت هيدرات،
+         فالسياسة دي في ميتا تاج. اللي مسموح: سكربتات من نفس الموقع +
+         سكربت الوضع اللي تحت (بهاش SHA-256 بتاعه)، ستايلات من نفس الموقع
+         + Google Fonts، خطوط من Google، صور من نفس الموقع + تخزين Supabase،
+         اتصالات (REST + Realtime) على مشروع Supabase بس. مفيش iframes ولا
+         workers ولا object. ملحوظة: frame-ancestors مينفعش في ميتا تاج —
+         بيتظبط من الهيدر بس، وGitHub Pages مبيسمحش بيه. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'sha256-/9NNStcrfSSnbztkrJhp1nF2bExgpSdVE3MaoocyzlA='; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://uelswcyubvftqshewqyo.supabase.co; connect-src 'self' https://uelswcyubvftqshewqyo.supabase.co wss://uelswcyubvftqshewqyo.supabase.co; frame-src 'none'; object-src 'none'; worker-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+    />
     <title>MuRex — بطولات أونلاين</title>
     <meta
       name="description"
