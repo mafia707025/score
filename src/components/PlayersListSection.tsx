@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, Clock, Search, Users } from 'lucide-react';
-import { REGISTRATION_STATUS_LABELS } from '../data/constants';
+import { REGISTRATION_STATUS_LABELS, WHATSAPP_DIRECT_URL } from '../data/constants';
 import type { PublicPlayer } from '../types';
 
 interface PlayersListSectionProps {
@@ -26,12 +26,12 @@ export function PlayersListSection({ players, loading }: PlayersListSectionProps
   return (
     <section
       id="players"
-      className="border-b border-white/10 bg-[#0E1116] py-14 sm:py-20"
+      className="border-b border-white/10 bg-[#0E1116] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-extrabold text-[#F5B041]">المشاركين في البطولات</p>
+            <p className="text-xs font-extrabold tracking-wide text-[#B87D14]">المشاركين في البطولات</p>
             <h2 className="font-display mt-1 text-2xl font-extrabold text-white sm:text-3xl">
               قائمة اللاعبين المسجلين
             </h2>
@@ -92,6 +92,12 @@ export function PlayersListSection({ players, loading }: PlayersListSectionProps
             <p className="mt-2 text-sm text-[#98A3B3]">
               أول ما أي لاعب يسجّل في البطولة هيظهر اسمه وحالة تأكيده هنا على طول.
             </p>
+            <a
+              href="#register"
+              className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#F5B041] px-6 py-2.5 text-sm font-extrabold text-[#0B0D10] transition-colors hover:bg-[#E5A032]"
+            >
+              سجّل نفسك في البطولة
+            </a>
           </div>
         ) : filtered.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-white/10 bg-[#13161B] px-6 py-10 text-center text-sm text-[#98A3B3]">

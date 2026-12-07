@@ -180,7 +180,7 @@ export function HeroSection({
                 <Clock className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-xs font-extrabold text-[#F5B041]">
+                <p className="text-xs font-extrabold tracking-wide text-[#B87D14]">
                   {primaryTournament
                     ? `العد التنازلي — ${primaryTournament.title}`
                     : 'العد التنازلي لأقرب بطولة'}
@@ -201,7 +201,7 @@ export function HeroSection({
               <div className="border-l border-white/10 px-3.5 py-2.5 text-center">
                 <div
                   data-testid="countdown-days"
-                  className="font-brand text-3xl font-extrabold leading-none text-[#F5B041] tabular-nums"
+                  className="font-brand text-3xl font-extrabold leading-none text-white tabular-nums"
                 >
                   {loading || countdown.status === 'unscheduled'
                     ? '—'
@@ -223,7 +223,7 @@ export function HeroSection({
               <div className="px-3.5 py-2.5 text-center">
                 <div
                   data-testid="countdown-minutes"
-                  className="font-brand text-3xl font-extrabold leading-none text-[#2FA36B] tabular-nums"
+                  className="font-brand text-3xl font-extrabold leading-none text-white tabular-nums"
                 >
                   {loading || countdown.status === 'unscheduled'
                     ? '—'

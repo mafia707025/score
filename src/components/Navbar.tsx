@@ -188,7 +188,7 @@ export function Navbar({ tournaments, onNavigateSection, theme, onToggleTheme }:
                 className="absolute left-0 top-14 z-50 w-72 sm:w-80 rounded-2xl border border-[#E2E6EC] bg-white p-4 shadow-xl dark:border-[#1E5E40]/70 dark:bg-[#0E1813]"
               >
                 <div className="flex items-center justify-between border-b border-[#E2E6EC] pb-2.5 dark:border-white/10">
-                  <span className="text-xs font-extrabold text-[#F5B041]">تحديثات البطولات</span>
+                  <span className="text-xs font-extrabold tracking-wide text-[#B87D14]">تحديثات البطولات</span>
                   <span className="text-[11px] font-bold text-[#64748B] tabular-nums dark:text-[#A5B8AE]">
                     {openTournaments.length} متاحة
                   </span>

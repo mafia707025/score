@@ -155,11 +155,11 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
   const activeRegionMeta = REGION_TABS.find((t) => t.id === activeRegion) ?? REGION_TABS[0];
 
   return (
-    <section id="bracket" className="border-b border-white/10 bg-[#0B0D10] py-14 sm:py-20">
+    <section id="bracket" className="border-b border-white/10 bg-[#0B0D10] py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-extrabold text-[#F5B041]">نظام خروج المغلوب</p>
+            <p className="text-xs font-extrabold tracking-wide text-[#B87D14]">نظام خروج المغلوب</p>
             <h2 className="font-display mt-1 text-2xl font-extrabold text-white sm:text-3xl">
               جدول المباريات: من دور الـ 64 لحد النهائي
             </h2>
@@ -240,7 +240,80 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
               جاري تحميل جدول المباريات...
             </div>
           ) : (
-            <div className="overflow-x-auto pb-4">
+            <>
+              {/* موبايل: كل دور تحت بعضه، ماتش لكل كارت — مفيش سحب أفقي ولا فراغ */}
+              <div className="space-y-8 sm:hidden">
+                {columns.map((col) => (
+                  <section key={`mobile-${col.round}`}>
+                    <div className="mb-3 flex items-baseline justify-between border-b-2 border-[#1E5E40] pb-2">
+                      <h3 className="font-display text-base font-extrabold text-white">{col.title}</h3>
+                      <span className="text-xs font-semibold text-[#98A3B3] tabular-nums">
+                        {formatArabicMatchCount(col.slots.length)}
+                      </span>
+                    </div>
+                    <ul className="space-y-3">
+                      {col.slots.map((slot) => {
+                        const m = slot.match;
+                        const p1 = m?.player1Name ?? null;
+                        const p2 = m?.player2Name ?? null;
+                        const winner = m?.winnerName ?? null;
+                        const rows = [
+                          {
+                            key: 'p1',
+                            name: p1 ?? slot.player1Placeholder,
+                            isReal: Boolean(p1),
+                            score: m?.score1,
+                            won: Boolean(winner && p1 && winner === p1),
+                          },
+                          {
+                            key: 'p2',
+                            name: p2 ?? slot.player2Placeholder,
+                            isReal: Boolean(p2),
+                            score: m?.score2,
+                            won: Boolean(winner && p2 && winner === p2),
+                          },
+                        ];
+                        return (
+                          <li
+                            key={slot.code}
+                            className="overflow-hidden rounded-xl border border-white/10 bg-[#13161B]"
+                          >
+                            <div className="flex items-center justify-between border-b border-white/8 bg-[#0E1116] px-3 py-2 text-xs font-bold text-[#98A3B3]">
+                              <span className="tabular-nums">{slot.code}</span>
+                              <span className="text-[#7E8A9B]">
+                                {slot.feedsIntoCode
+                                  ? `المتأهل ← ${slot.feedsIntoCode}`
+                                  : 'تتويج البطل'}
+                              </span>
+                            </div>
+                            {rows.map((row, rowIndex) => (
+                              <div
+                                key={row.key}
+                                className={`flex items-center justify-between gap-3 px-3 py-2.5 text-sm ${
+                                  rowIndex === 0 ? 'border-b border-white/8' : ''
+                                } ${row.won ? 'bg-[#123C29]/65 font-extrabold text-[#F5B041]' : ''}`}
+                              >
+                                <span
+                                  className={`truncate ${
+                                    row.isReal ? 'font-bold text-white' : 'text-[#6D7788]'
+                                  }`}
+                                >
+                                  {row.name}
+                                </span>
+                                <span className="font-brand text-base font-bold text-[#C6CED9] tabular-nums">
+                                  {row.score !== null && row.score !== undefined ? row.score : '—'}
+                                </span>
+                              </div>
+                            ))}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+
+              <div className="hidden overflow-x-auto pb-4 sm:block">
               <div
                 data-testid="bracket-tree"
                 className="inline-flex min-w-max items-stretch gap-0"
@@ -292,6 +365,7 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
                 })}
               </div>
             </div>
+            </>
           )}
 
           {activeRegion !== 'finals' && (

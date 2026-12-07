@@ -21,12 +21,12 @@ export function TodaysMatchesSection({ matches, loading }: TodaysMatchesSectionP
   return (
     <section
       id="today-matches"
-      className="border-b border-white/10 bg-[#0E1116] py-14 sm:py-20"
+      className="border-b border-white/10 bg-[#0E1116] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-extrabold text-[#F5B041]">المواجهات اليومية</p>
+            <p className="text-xs font-extrabold tracking-wide text-[#B87D14]">المواجهات اليومية</p>
             <h2 className="font-display mt-1 text-2xl font-extrabold text-white sm:text-3xl">
               مباريات النهاردة
             </h2>

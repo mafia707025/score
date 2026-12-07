@@ -112,13 +112,13 @@ export function RegistrationSection({
     : '';
 
   return (
-    <section id="register" className="border-b border-white/10 bg-[#0B0D10] py-14 sm:py-20">
+    <section id="register" className="border-b border-white/10 bg-[#0B0D10] py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Right Column (7 cols): Quick Registration Form + Vodafone Cash */}
           <div className="rounded-2xl border border-white/10 bg-[#13161B] p-6 sm:p-8 lg:col-span-7">
             <div className="border-b border-white/10 pb-5">
-              <p className="text-xs font-extrabold text-[#F5B041]">التسجيل في البطولة</p>
+              <p className="text-xs font-extrabold tracking-wide text-[#B87D14]">التسجيل في البطولة</p>
               <h2 className="font-display mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">
                 سجّل اسمك واحجز مكانك
               </h2>
