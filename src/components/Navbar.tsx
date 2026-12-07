@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Bell, Calendar, LogOut, Menu, User, X } from 'lucide-react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import type { TournamentItem } from '../types';
@@ -268,7 +269,10 @@ export function Navbar({ tournaments, onNavigateSection }: NavbarProps) {
         </nav>
       )}
 
-      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+      {createPortal(
+        <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />,
+        document.body,
+      )}
     </header>
   );
 }

@@ -57,7 +57,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md overflow-hidden rounded-t-3xl border border-slate-200 bg-[#11161E] shadow-2xl sm:rounded-3xl dark:border-[#222C3A] dark:bg-[#13161B]"
+        className="w-full max-w-md overflow-hidden rounded-t-3xl border border-[#222C3A] bg-[#11161E] shadow-2xl sm:rounded-3xl dark:border-[#222C3A] dark:bg-[#13161B]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="h-1.5 w-full bg-gradient-to-l from-[#F5B041] via-[#E5A032] to-[#F5B041]" />
@@ -68,7 +68,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
               <h2 className="font-display text-2xl font-extrabold leading-tight text-[#F2F5F9] dark:text-white">
                 ادخل بجوجل
               </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-500 dark:text-[#94A2B3]">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#94A2B3]">
                 من غير كلمة سر. اختار حساب جوجل وخلاص.
               </p>
             </div>
@@ -76,7 +76,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
               type="button"
               onClick={onClose}
               aria-label="إغلاق"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#F2F5F9] dark:text-[#94A2B3] dark:hover:bg-[#222C3A] dark:hover:text-white"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#94A2B3] transition-colors hover:bg-white/5 hover:text-[#F2F5F9]"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -86,7 +86,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
             type="button"
             onClick={() => void handleGoogleSignIn()}
             disabled={submitting}
-            className="mt-6 flex min-h-[56px] w-full items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-[#11161E] px-6 py-3.5 text-base font-extrabold text-[#F2F5F9] shadow-sm transition-all hover:border-slate-300 hover:shadow-md active:scale-[0.99] disabled:opacity-60 dark:border-[#222C3A] dark:bg-[#181C22] dark:text-white dark:hover:border-[#3A4350]"
+            className="mt-6 flex min-h-[56px] w-full items-center justify-center gap-3 rounded-2xl border border-[#222C3A] bg-[#11161E] px-6 py-3.5 text-base font-extrabold text-[#F2F5F9] shadow-sm transition-all hover:border-[#3A4350] hover:shadow-md active:scale-[0.99] disabled:opacity-60 dark:border-[#222C3A] dark:bg-[#181C22] dark:text-white dark:hover:border-[#3A4350]"
           >
             {submitting ? (
               <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
@@ -122,12 +122,12 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
             </p>
           )}
 
-          <div className="mt-5 flex items-start gap-2.5 rounded-2xl bg-slate-50 px-4 py-3 dark:bg-[#181C22]">
+          <div className="mt-5 flex items-start gap-2.5 rounded-2xl bg-white/[0.04] px-4 py-3">
             <ShieldCheck
-              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#F5B041]"
               aria-hidden="true"
             />
-            <p className="text-xs leading-relaxed text-slate-600 dark:text-[#94A2B3]">
+            <p className="text-xs leading-relaxed text-[#94A2B3]">
               بناخد اسمك وإيميلك من جوجل بس. رقم الموبايل بنطلبه بعد كده مرة واحدة عشان
               نتأكد من حجزك ونكلّمك على واتساب.
             </p>

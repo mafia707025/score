@@ -9,14 +9,16 @@ export function getInitialTheme(): Theme {
   } catch {
     // localStorage غير متاح — الوضع الفاتح هو الافتراضي
   }
-  return 'light';
+  return 'dark';
 }
 
-export function applyTheme(theme: Theme): void {
+export function applyTheme(_theme: Theme): void {
+  // الموقع بقى ثيم داكن واحد — الحالة محفوظة داكنة دايمًا
   try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
   } catch {
     // تجاهل أخطاء التخزين
   }
-  document.documentElement.classList.toggle('dark', theme === 'dark');
+  document.documentElement.classList.add('dark');
+  document.documentElement.style.colorScheme = 'dark';
 }

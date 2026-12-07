@@ -119,15 +119,15 @@ export function UpcomingTournamentsSection({
                 <article
                   key={item.id}
                   data-testid={`tournament-card-${item.id}`}
-                  className="flex flex-col justify-between rounded-2xl border border-[#222C3A] bg-[#11161E] p-5 shadow-[0_2px_10px_rgba(11,13,16,0.04)]"
+                  className="flex flex-col justify-between rounded-[20px] border border-[#222C3A] bg-[#11161E] p-5 transition-colors hover:border-[#F5B041]/35"
                 >
                   <div>
                     {/* Top Meta Row: Sport + Location */}
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <GameCategoryIcon category={item.category} className="h-9 w-9 shrink-0" />
                         <div className="min-w-0">
-                          <span className="block text-xs font-extrabold text-[#F2F5F9]">
+                          <span className="inline-flex items-center rounded-full border border-[#F5B041]/30 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#F5B041]">
                             {getGameCategoryLabel(item.category)}
                           </span>
                           <span className="flex items-center gap-1 text-xs font-semibold text-[#94A2B3] truncate">
@@ -139,8 +139,8 @@ export function UpcomingTournamentsSection({
 
                       {/* Remaining spots / Status label */}
                       <span
-                        className={`shrink-0 text-xs font-extrabold whitespace-nowrap tabular-nums ${
-                          isOpen ? 'text-[#F5B041]' : 'text-[#EF6B6B]'
+                        className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-extrabold tabular-nums ${
+                          isOpen ? 'bg-[#F5B041]/12 text-[#F5B041]' : 'bg-[#EF6B6B]/12 text-[#EF6B6B]'
                         }`}
                       >
                         {isOpen
@@ -150,7 +150,7 @@ export function UpcomingTournamentsSection({
                     </div>
 
                     {/* Title */}
-                    <h3 className="font-display mt-2.5 text-xl font-extrabold leading-snug text-[#F2F5F9]">
+                    <h3 className="font-display mt-3 text-[22px] font-extrabold leading-snug tracking-[-0.01em] text-[#F2F5F9]">
                       {item.title}
                     </h3>
 
@@ -198,7 +198,7 @@ export function UpcomingTournamentsSection({
                       type="button"
                       disabled={!isOpen}
                       onClick={() => onRegisterForTournament(item)}
-                      className={`flex min-h-[46px] w-full items-center justify-between gap-2 rounded-xl px-4 py-2.5 text-sm font-extrabold transition-colors ${
+                      className={`flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-extrabold transition-colors ${
                         isOpen
                           ? 'bg-[#F5B041] text-[#0B0F14] hover:bg-[#E5A032]'
                           : 'cursor-not-allowed bg-[#1A2230] text-[#94A2B3]'
