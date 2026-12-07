@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { BadgeCheck, CheckCircle2, Loader2, ShoppingCart, Ticket, Zap } from 'lucide-react';
 import type { StoreItem, StoreOrder } from '../lib/playerApi';
 import { buyStoreItem, fetchMyOrders } from '../lib/playerApi';
@@ -81,9 +81,9 @@ export function StoreSection({ items, loading, loggedIn, gameHandle, onSignIn, o
   };
 
   return (
-    <section id="store" className="scroll-mt-20 py-10 sm:py-14">
+    <section id="store" className="scroll-mt-32 py-10 sm:py-14">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <p className="text-xs font-extrabold tracking-wide text-gold-dark">المتجر الرقمي</p>
+        <p className="eyebrow text-xs font-extrabold tracking-wide text-gold-dark">المتجر الرقمي</p>
         <h2 className="font-display mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
           اشتري بعملاتك
         </h2>
@@ -116,7 +116,7 @@ export function StoreSection({ items, loading, loggedIn, gameHandle, onSignIn, o
           </div>
         ) : (
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {items.map((item) => {
+            {items.map((item, idx) => {
               const outOfStock = item.stock === 0;
               const confirming = confirmId === item.id;
               const digital = classifyStoreItem(item.name);
@@ -127,11 +127,11 @@ export function StoreSection({ items, loading, loggedIn, gameHandle, onSignIn, o
                   : 'التسليم رقمي — ضيف اسمك داخل اللعبة من البروفايل'
                 : 'بيتفعّل على حسابك بعد تأكيد الطلب';
               return (
-                <article key={item.id} className="card flex flex-col justify-between p-5">
+                <article key={item.id} style={{ '--i': idx } as CSSProperties} className="card card-hover card-in flex flex-col justify-between p-5">
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <span
-                        className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl ${iconTileClass(digital.kind)}`}
+                        className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl shadow-[0_4px_14px_rgba(2,6,23,0.2)] ${iconTileClass(digital.kind)}`}
                       >
                         <ProductIcon kind={digital.kind} />
                       </span>
@@ -213,7 +213,7 @@ export function StoreSection({ items, loading, loggedIn, gameHandle, onSignIn, o
         )}
 
         {loggedIn && (
-          <div className="card mt-4 p-5">
+          <div className="card card-in mt-4 p-5">
             <button
               type="button"
               onClick={() => void toggleOrders()}

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { CalendarClock, LogIn, Trophy } from 'lucide-react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import type { MyProfile } from '../lib/playerApi';
@@ -50,15 +50,15 @@ export function MyProgressSection({ user, profile, matches, loading, onSignIn }:
   const wins = played.filter((m) => isMine(m.winnerName)).length;
 
   return (
-    <section id="progress" className="scroll-mt-20 py-10 sm:py-14">
+    <section id="progress" className="scroll-mt-32 py-10 sm:py-14">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <p className="text-xs font-extrabold tracking-wide text-gold-dark">تقدمك</p>
+        <p className="eyebrow text-xs font-extrabold tracking-wide text-gold-dark">تقدمك</p>
         <h2 className="font-display mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
           تقدمك في البطولة
         </h2>
 
         {!user ? (
-          <div className="card mt-6 flex flex-col items-start gap-3 p-5 sm:p-6">
+          <div className="card card-in mt-6 flex flex-col items-start gap-3 p-5 sm:p-6">
             <p className="inline-flex items-center gap-2 text-sm font-bold text-ink">
               <LogIn className="h-4 w-4 text-gold" aria-hidden="true" />
               سجّل دخول عشان تشوف ماتشاتك ومكانك في القرعة.
@@ -68,9 +68,9 @@ export function MyProgressSection({ user, profile, matches, loading, onSignIn }:
             </button>
           </div>
         ) : loading ? (
-          <div className="card mt-6 h-40 animate-pulse" aria-busy="true" />
+          <div className="card card-in mt-6 h-40 animate-pulse" aria-busy="true" />
         ) : myMatches.length === 0 ? (
-          <div className="card mt-6 px-6 py-10 text-center">
+          <div className="card card-in mt-6 px-6 py-10 text-center">
             <p className="font-display text-lg font-extrabold text-ink">
               مفيش ماتشات ليك لسه
             </p>
@@ -80,7 +80,7 @@ export function MyProgressSection({ user, profile, matches, loading, onSignIn }:
           </div>
         ) : (
           <div className="mt-6 space-y-4">
-            <div className="card grid grid-cols-3 divide-x divide-hairline p-4 text-center" dir="ltr">
+            <div className="card card-in grid grid-cols-3 divide-x divide-hairline p-4 text-center" dir="ltr">
               <div className="min-w-0 px-1">
                 <p className="font-brand text-2xl font-extrabold leading-none tabular-nums text-ink">{myMatches.length}</p>
                 <p className="mt-1.5 text-[11px] font-bold text-muted">ماتشات</p>
@@ -98,7 +98,7 @@ export function MyProgressSection({ user, profile, matches, loading, onSignIn }:
             </div>
 
             {nextMatch && (
-              <div className="card border-[rgba(245,176,65,0.5)] p-5">
+              <div className="card card-gold card-in p-5" style={{ '--i': 1 } as CSSProperties}>
                 <p className="text-xs font-extrabold text-gold-dark">ماتشك الجاي</p>
                 <p className="font-display mt-1 text-lg font-extrabold text-ink">
                   {isMine(nextMatch.player1Name)
@@ -116,7 +116,7 @@ export function MyProgressSection({ user, profile, matches, loading, onSignIn }:
             )}
 
             <ul className="space-y-3">
-              {myMatches.map((match) => {
+              {myMatches.map((match, idx) => {
                 const isHome = isMine(match.player1Name);
                 const opponent = isHome ? match.player2Name : match.player1Name;
                 const myScore = isHome ? match.score1 : match.score2;
@@ -124,7 +124,7 @@ export function MyProgressSection({ user, profile, matches, loading, onSignIn }:
                 const won = isMine(match.winnerName);
 
                 return (
-                  <li key={match.id} className="card flex items-center justify-between gap-3 p-4">
+                  <li key={match.id} style={{ '--i': idx } as CSSProperties} className="card card-hover card-in flex items-center justify-between gap-3 p-4">
                     <div className="min-w-0">
                       <span className="pill-gold">{getRoundLabel(match.round)}</span>
                       <p className="mt-1.5 truncate text-sm font-bold text-ink">

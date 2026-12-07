@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Banknote, CheckCircle2, History, Loader2, Package, Wallet } from 'lucide-react';
 import type { CashoutRequest, BalanceTransaction, MyProfile } from '../lib/playerApi';
 import { isValidCashNumber, requestCashout } from '../lib/playerApi';
@@ -75,18 +75,18 @@ export function BalanceSection({
   };
 
   return (
-    <section id="balance" className="scroll-mt-20 py-10 sm:py-14">
+    <section id="balance" className="scroll-mt-32 py-10 sm:py-14">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <p className="text-xs font-extrabold tracking-wide text-gold-dark">رصيدي</p>
+        <p className="eyebrow text-xs font-extrabold tracking-wide text-gold-dark">رصيدي</p>
         <h2 className="font-display mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
           رصيدك بالعملات
         </h2>
 
         <div className="mt-6 grid gap-4 lg:grid-cols-2">
           {/* رصيدك الحالي */}
-          <div className="card p-5 sm:p-6">
+          <div className="card card-gold card-in p-5 sm:p-6" style={{ '--i': 0 } as CSSProperties}>
             <div className="flex items-center gap-3">
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gold/15 text-gold-dark">
+              <span className="icon-tile inline-flex h-11 w-11 items-center justify-center rounded-2xl text-gold-dark">
                 <Wallet className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
@@ -119,7 +119,7 @@ export function BalanceSection({
                         type="button"
                         onClick={() => handlePackageClick(pkg)}
                         aria-pressed={selected}
-                        className={`flex min-h-[76px] w-full flex-col items-center justify-center rounded-xl border px-2 py-2.5 text-center transition-all duration-200 active:scale-95 ${
+                        className={`flex min-h-[76px] w-full flex-col items-center justify-center rounded-xl border px-2 py-2.5 text-center transition-all duration-200 hover:-translate-y-0.5 active:scale-95 ${
                           selected
                             ? 'scale-[1.04] border-gold bg-gold/15 shadow-[0_0_0_2px_rgba(245,176,65,0.35)]'
                             : 'border-hairline bg-canvas hover:border-gold/60'
@@ -157,9 +157,9 @@ export function BalanceSection({
           </div>
 
           {/* اسحب رصيدك فلوس */}
-          <div className="card p-5 sm:p-6">
+          <div className="card card-in p-5 sm:p-6" style={{ '--i': 1 } as CSSProperties}>
             <div className="flex items-center gap-3">
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gold/15 text-gold-dark">
+              <span className="icon-tile inline-flex h-11 w-11 items-center justify-center rounded-2xl text-gold-dark">
                 <Banknote className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
@@ -251,7 +251,7 @@ export function BalanceSection({
 
         {/* طلبات السحب */}
         {cashouts.length > 0 && (
-          <div className="card mt-4 p-5 sm:p-6">
+          <div className="card card-in mt-4 p-5 sm:p-6" style={{ '--i': 2 } as CSSProperties}>
             <p className="text-sm font-extrabold text-ink">طلبات السحب بتاعتك</p>
             <ul className="mt-3 divide-y divide-hairline">
               {cashouts.map((c) => (
@@ -280,7 +280,7 @@ export function BalanceSection({
         )}
 
         {/* سجل الرصيد */}
-        <div className="card mt-4 p-5 sm:p-6">
+        <div className="card card-in mt-4 p-5 sm:p-6" style={{ '--i': 3 } as CSSProperties}>
           <p className="inline-flex items-center gap-1.5 text-sm font-extrabold text-ink">
             <History className="h-4 w-4 text-gold" aria-hidden="true" />
             سجل رصيدك

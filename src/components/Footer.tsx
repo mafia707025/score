@@ -5,8 +5,9 @@ import { MuRexLogo } from './MuRexLogo';
 
 export function Footer() {
   return (
-    <footer className="border-t border-hairline bg-surface py-8">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+    <footer className="bg-surface">
+      <div aria-hidden="true" className="h-0.5 bg-gradient-to-l from-transparent via-gold/60 to-transparent" />
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
           <span className="inline-flex items-center gap-2">
             <MuRexLogo compact />

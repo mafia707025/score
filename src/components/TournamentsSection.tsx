@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Calendar, Trophy, Users, Wifi } from 'lucide-react';
 import { GAME_CATEGORIES, TOURNAMENT_STATUS_LABELS } from '../data/constants';
 import type { GameFilter, TournamentItem } from '../types';
@@ -60,11 +60,11 @@ export function TournamentsSection({
   const visible = filterTournamentsByGame(tournaments, activeFilter);
 
   return (
-    <section id="tournaments" className="scroll-mt-20 py-10 sm:py-14">
+    <section id="tournaments" className="scroll-mt-32 py-10 sm:py-14">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-extrabold tracking-wide text-gold-dark">بطولات أونلاين</p>
+            <p className="eyebrow text-xs font-extrabold tracking-wide text-gold-dark">بطولات أونلاين</p>
             <h2 className="font-display mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
               اختار بطولتك
             </h2>
@@ -83,7 +83,7 @@ export function TournamentsSection({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => onChangeFilter(opt.id)}
-                  className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-extrabold transition-colors sm:px-3.5 ${
+                  className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-extrabold transition-all active:scale-95 sm:px-3.5 ${
                     isActive ? 'bg-gold text-gold-ink' : 'text-muted hover:bg-surface-2'
                   }`}
                 >
@@ -118,7 +118,7 @@ export function TournamentsSection({
           </div>
         ) : (
           <div data-testid="tournaments-grid" className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {visible.map((item) => {
+            {visible.map((item, idx) => {
               const isOpen = item.status === 'open' && (spotsKnown ? item.remainingSpots > 0 : true);
               const unit = getParticipantUnitLabel(item.category);
               const filledPct = item.maxSpots > 0
@@ -129,8 +129,10 @@ export function TournamentsSection({
                 <article
                   key={item.id}
                   data-testid={`tournament-card-${item.id}`}
-                  className="card flex flex-col justify-between p-5 transition-shadow hover:shadow-[0_6px_20px_rgba(2,6,23,0.25)]"
+                  style={{ '--i': idx } as CSSProperties}
+                  className="card card-hover card-in flex flex-col justify-between overflow-hidden p-5"
                 >
+                  <div aria-hidden="true" className="-mx-5 -mt-5 mb-4 h-1.5 rounded-t-[20px] bg-gradient-to-l from-gold via-gold/50 to-transparent" />
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex min-w-0 flex-1 items-center gap-2.5">

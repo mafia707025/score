@@ -205,9 +205,9 @@ export function ExchangeSection({
   };
 
   return (
-    <section id="exchange" className="scroll-mt-20 py-10 sm:py-14">
+    <section id="exchange" className="scroll-mt-32 py-10 sm:py-14">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <p className="text-xs font-extrabold tracking-wide text-gold-dark">التبديل</p>
+        <p className="eyebrow text-xs font-extrabold tracking-wide text-gold-dark">التبديل</p>
         <h2 className="font-display mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
           بدّل عملاتك
         </h2>
@@ -238,9 +238,9 @@ export function ExchangeSection({
                     role="tab"
                     aria-selected={active}
                     onClick={() => switchMethod(tab.id)}
-                    className={`flex min-h-[64px] flex-col items-start justify-center gap-1 rounded-2xl border px-3 py-3 text-start transition-colors ${
+                    className={`flex min-h-[64px] flex-col items-start justify-center gap-1 rounded-2xl border px-3 py-3 text-start transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98] ${
                       active
-                        ? 'border-gold bg-gold/15 text-ink'
+                        ? 'border-gold bg-gradient-to-b from-gold/20 to-gold/10 text-ink shadow-[0_6px_18px_rgba(245,176,65,0.25)]'
                         : 'border-hairline bg-surface text-ink hover:border-gold/60'
                     }`}
                   >
@@ -267,7 +267,7 @@ export function ExchangeSection({
 
             {/* فورم السحب (فودافون / فوري / باي بال) */}
             {!isTopup && (
-              <div className="card mt-4 p-5 sm:p-6">
+              <div className="card card-in mt-4 p-5 sm:p-6">
                 <p className="text-lg font-extrabold text-ink">
                   {method === 'instant' ? 'سحب فوري' : method === 'paypal' ? 'سحب باي بال' : 'سحب فودافون كاش'}
                 </p>
@@ -363,7 +363,7 @@ export function ExchangeSection({
 
             {/* شحن عملات داخل الألعاب */}
             {isTopup && (
-              <div className="card mt-4 p-5 sm:p-6">
+              <div className="card card-in mt-4 p-5 sm:p-6">
                 <p className="text-lg font-extrabold text-ink">شحن عملات داخل اللعبة</p>
                 <p className="mt-1 text-xs font-bold text-muted">
                   اختار الباقة واكتب الـ ID بتاعك داخل اللعبة — الخصم بيحصل على طول، والشحن بيوصلك بعد ما الإدارة تنفذ الطلب.
@@ -393,9 +393,9 @@ export function ExchangeSection({
                             setMessage(null);
                           }}
                           aria-pressed={selected}
-                          className={`flex min-h-[88px] flex-col items-start justify-center gap-1 rounded-2xl border px-4 py-3 text-start transition-colors ${
+                          className={`flex min-h-[88px] flex-col items-start justify-center gap-1 rounded-2xl border px-4 py-3 text-start transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98] ${
                             selected
-                              ? 'border-gold bg-gold/15'
+                              ? 'border-gold bg-gradient-to-b from-gold/20 to-gold/10 shadow-[0_6px_18px_rgba(245,176,65,0.25)]'
                               : 'border-hairline bg-canvas hover:border-gold/60'
                           }`}
                         >
@@ -482,7 +482,7 @@ export function ExchangeSection({
             )}
 
             {/* طلباتي */}
-            <div className="card mt-4 p-5 sm:p-6">
+            <div className="card card-in mt-4 p-5 sm:p-6">
               <button
                 type="button"
                 onClick={() => setListsOpen((prev) => !prev)}
