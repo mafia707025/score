@@ -609,3 +609,17 @@ html.dark ::-webkit-scrollbar-thumb {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* قراية أوضح على الموبايل: مفيش نص أصغر من 12px */
+.text-\[10px\],
+.text-\[11px\] {
+  font-size: 12px;
+  line-height: 1.2rem;
+}
+
+/* إيقاع رأسي أهدى للأقسام على الشاشات الكبيرة */
+@media (min-width: 1024px) {
+  main > section {
+    scroll-margin-top: 6rem;
+  }
+}

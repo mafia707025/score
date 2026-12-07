@@ -60,7 +60,8 @@ export function HeroSection({
       id="hero"
       className="hero-dark relative overflow-hidden bg-gradient-to-b from-[#0E281B] via-[#0C1C14] to-[#0B0D10] text-white"
     >
-      <div className="mx-auto max-w-4xl px-4 pt-6 pb-12 sm:px-6 sm:pt-10 sm:pb-16">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(60%_100%_at_50%_0%,rgba(245,176,65,0.18),transparent_70%)]" aria-hidden="true" />
+      <div className="relative mx-auto max-w-4xl px-4 pt-6 pb-12 sm:px-6 sm:pt-10 sm:pb-16 lg:max-w-6xl lg:pt-14 lg:pb-20">
         {error && (
           <div
             role="alert"
@@ -91,13 +92,27 @@ export function HeroSection({
 
         {/* Centered Editorial Headline + Intro Copy */}
         <div className="mt-6 text-center">
-          <h1 className="font-display text-[clamp(2.25rem,5.5vw,3.75rem)] font-extrabold leading-[1.15] text-white [text-wrap:balance]">
+          <h1 className="font-display text-[clamp(2.35rem,5vw,4.25rem)] font-extrabold leading-[1.12] text-white [text-wrap:balance]">
             بطولاتك تبدأ من هنا
           </h1>
           <p className="mx-auto mt-3.5 max-w-xl text-sm leading-relaxed text-[#C6D4CC] sm:text-base">
             اشترك في أقوى بطولات الفيوم في البلياردو والبلايستيشن، نافس بنظام خروج
             المغلوب واكسب جوائز كاش حقيقية.
           </p>
+          <ul className="mx-auto mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-bold text-[#9CB2A5] sm:text-sm">
+            <li className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F5B041]" aria-hidden="true" />
+              تسجيل أونلاين في دقيقة
+            </li>
+            <li className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F5B041]" aria-hidden="true" />
+              تأكيد الحجز على واتساب
+            </li>
+            <li className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F5B041]" aria-hidden="true" />
+              جوائز كاش
+            </li>
+          </ul>
         </div>
 
         {/* Two Game Category Filter Cards in ONE Row */}
