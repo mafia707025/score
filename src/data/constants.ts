@@ -6,7 +6,10 @@ export const BALANCE_BOOKING_ENABLED = true;
 // BASE_URL بيخلي المسار يشتغل في التطوير وعلى GitHub Pages.
 const ASSETS_BASE = `${import.meta.env.BASE_URL}src/assets/images/`;
 
-export const SCORE_LOGO_URL = `${ASSETS_BASE}score-logo.webp`;
+export const MUREX_LOGO_URL = `${ASSETS_BASE}murex-logo-mark.webp`;
+
+/** الشعار الكامل (العلامة + MuRex + أيقونات الألعاب) — لشاشة الدخول وصفحة 404. */
+export const MUREX_LOGO_FULL_URL = `${ASSETS_BASE}murex-logo.webp`;
 
 /** البطولات أونلاين بس: ألعاب موبايل، من غير مكان ولا حضور. */
 export const GAME_CATEGORIES = [
@@ -36,4 +39,16 @@ export const CASHOUT_STATUS_LABELS = {
   pending: 'مستني',
   paid: 'تم الدفع',
   rejected: 'مرفوض',
+} as const;
+
+export const EXCHANGE_METHOD_LABELS = {
+  vodafone_cash: 'فودافون كاش',
+  instant: 'سحب فوري',
+  paypal: 'باي بال',
+} as const;
+
+export const TOPUP_ORDER_STATUS_LABELS = {
+  pending: 'مستني',
+  delivered: 'اتشحن',
+  rejected: 'اترفض',
 } as const;
