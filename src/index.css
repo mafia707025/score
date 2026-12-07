@@ -623,3 +623,8 @@ html.dark ::-webkit-scrollbar-thumb {
     scroll-margin-top: 6rem;
   }
 }
+
+/* مساحة لمس مريحة لأزرار التابات في الجدول */
+#bracket button {
+  min-height: 44px;
+}
