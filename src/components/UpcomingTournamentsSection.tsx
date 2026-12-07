@@ -62,7 +62,7 @@ export function UpcomingTournamentsSection({
                   onClick={() => onChangeFilter(opt.id)}
                   className={`min-h-[44px] rounded-lg px-3.5 py-1.5 text-xs font-extrabold whitespace-nowrap shrink-0 transition-colors ${
                     isActive
-                      ? 'bg-[#123C29] text-white'
+                      ? 'bg-white text-[#0F172A] shadow-[0_1px_2px_rgba(11,13,16,0.10)]'
                       : 'text-[#3C4654] hover:bg-white/70 hover:text-[#0B0D10]'
                   }`}
                 >
@@ -100,7 +100,7 @@ export function UpcomingTournamentsSection({
               <button
                 type="button"
                 onClick={() => onChangeFilter('all')}
-                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#123C29] px-5 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-[#195037]"
+                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#F5B041] px-5 py-2.5 text-xs font-extrabold text-[#0B0D10] transition-colors hover:bg-[#E9A231]"
               >
                 عرض كل البطولات
               </button>
@@ -127,7 +127,7 @@ export function UpcomingTournamentsSection({
                       <div className="flex items-center gap-2.5">
                         <GameCategoryIcon category={item.category} className="h-9 w-9 shrink-0" />
                         <div className="min-w-0">
-                          <span className="block text-xs font-extrabold text-[#123C29]">
+                          <span className="block text-xs font-extrabold text-[#0F172A]">
                             {getGameCategoryLabel(item.category)}
                           </span>
                           <span className="flex items-center gap-1 text-xs font-semibold text-[#5C6675] truncate">
@@ -140,7 +140,7 @@ export function UpcomingTournamentsSection({
                       {/* Remaining spots / Status label */}
                       <span
                         className={`shrink-0 text-xs font-extrabold whitespace-nowrap tabular-nums ${
-                          isOpen ? 'text-[#127A48]' : 'text-[#C62828]'
+                          isOpen ? 'text-[#B87D14]' : 'text-[#C62828]'
                         }`}
                       >
                         {isOpen
@@ -150,7 +150,7 @@ export function UpcomingTournamentsSection({
                     </div>
 
                     {/* Title */}
-                    <h3 className="font-display mt-4 text-xl font-extrabold leading-snug text-[#0B0D10]">
+                    <h3 className="font-display mt-2.5 text-xl font-extrabold leading-snug text-[#0B0D10]">
                       {item.title}
                     </h3>
 
@@ -170,7 +170,7 @@ export function UpcomingTournamentsSection({
                       {item.dateTimeISO && (
                         <div className="flex items-center justify-between gap-2 text-xs">
                           <span className="inline-flex items-center gap-1.5 font-bold text-[#5C6675]">
-                            <Calendar className="h-4 w-4 text-[#123C29]" aria-hidden="true" />
+                            <Calendar className="h-4 w-4 text-[#94A3B8]" aria-hidden="true" />
                             <span>الميعاد</span>
                           </span>
                           <span className="font-bold text-[#1A212B] tabular-nums text-left">
@@ -181,7 +181,7 @@ export function UpcomingTournamentsSection({
 
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="inline-flex items-center gap-1.5 font-bold text-[#5C6675]">
-                          <Users className="h-4 w-4 text-[#123C29]" aria-hidden="true" />
+                          <Users className="h-4 w-4 text-[#94A3B8]" aria-hidden="true" />
                           <span>المشاركين</span>
                         </span>
                         <span className="font-bold text-[#1A212B] tabular-nums">
