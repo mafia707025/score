@@ -55,9 +55,9 @@ export function NotificationsBell({ userId, notifications, loading, onRefresh }:
         onClick={() => void handleOpen()}
         aria-label={unread > 0 ? `الإشعارات — ${unread} غير مقروءة` : 'الإشعارات'}
         aria-expanded={open}
-        className="relative inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:border-gold hover:text-gold-dark"
+        className="relative inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:border-gold hover:text-gold-dark"
       >
-        <Bell className="h-5 w-5" aria-hidden="true" />
+        <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
         {unread > 0 && (
           <span className="absolute -left-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-extrabold text-white tabular-nums">
             {unread > 9 ? '9+' : unread}

@@ -10,7 +10,6 @@ import {
   type MyProfile,
 } from '../lib/playerApi';
 import { formatCoins } from '../utils/coins';
-import { canAfford as canAffordWith, isBalanceKnown } from '../lib/balanceGuard';
 
 /** أقصى محاولة حجز كل 15 ثانية — حماية بسيطة من تكرار الضغط */
 const ATTEMPT_COOLDOWN_MS = 15000;
@@ -78,9 +77,7 @@ export function BookingSection({
   const profileReady = loggedIn && isProfileComplete(profile);
   const balance = profile?.balance ?? null;
   const fee = current?.entryFee ?? 0;
-  // الرصيد المجهول مش «يكفي» — القاعدة المشتركة في lib/balanceGuard
-  const balanceKnown = isBalanceKnown(profile);
-  const canAfford = canAffordWith(profile, fee);
+  const canAfford = balance === null ? true : balance >= fee;
 
   const handleBook = async () => {
     if (!current) return;
@@ -134,7 +131,7 @@ export function BookingSection({
   };
 
   return (
-    <section id="booking" className="scroll-mt-32 py-10 sm:py-14">
+    <section id="booking" className="scroll-mt-[104px] py-10 sm:py-14">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <p className="eyebrow text-xs font-extrabold tracking-wide text-gold-dark">الحجز</p>
         <h2 className="font-display mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
@@ -214,9 +211,7 @@ export function BookingSection({
 
               {!canAfford && (
                 <p className="rounded-xl bg-danger-bg px-4 py-3 text-sm font-bold text-danger">
-                  {balanceKnown
-                    ? 'رصيدك مش كافي — اشحن رصيدك من الإدارة أو وكيل الشحن.'
-                    : 'مش قادرين نقرا رصيدك دلوقتي — حدّث الصفحة وجرّب تاني، ومتحاولش تحجز قبل ما تشوف رصيدك.'}
+                  رصيدك مش كافي — اشحن رصيدك من الإدارة أو وكيل الشحن.
                 </p>
               )}
 

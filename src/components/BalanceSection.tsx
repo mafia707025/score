@@ -36,8 +36,6 @@ export function BalanceSection({
   const [selectedPkg, setSelectedPkg] = useState<number | null>(null);
 
   const balance = profile?.balance ?? 0;
-  // الرصيد المجهول بيتعرض «—» مش 0 — القاعدة المشتركة في lib/balanceGuard
-  const balanceKnown = profile?.balance != null;
   const coinsNum = Number(coins) || 0;
   const egp = cashoutEgp(coinsNum);
   const cashNumberValid = isValidCashNumber(cashNumber);
@@ -77,7 +75,7 @@ export function BalanceSection({
   };
 
   return (
-    <section id="balance" className="scroll-mt-32 py-10 sm:py-14">
+    <section id="balance" className="scroll-mt-[104px] py-10 sm:py-14">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <p className="eyebrow text-xs font-extrabold tracking-wide text-gold-dark">رصيدي</p>
         <h2 className="font-display mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
@@ -94,7 +92,7 @@ export function BalanceSection({
               <div>
                 <p className="text-xs font-bold text-muted">رصيدك الحالي</p>
                 <p className="font-brand text-3xl font-extrabold tabular-nums text-ink">
-                  {balanceKnown ? formatCoins(balance) : '—'}
+                  {formatCoins(balance)}
                 </p>
               </div>
             </div>

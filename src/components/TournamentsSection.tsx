@@ -60,7 +60,7 @@ export function TournamentsSection({
   const visible = filterTournamentsByGame(tournaments, activeFilter);
 
   return (
-    <section id="tournaments" className="scroll-mt-32 py-10 sm:py-14">
+    <section id="tournaments" className="scroll-mt-[104px] py-10 sm:py-14">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
