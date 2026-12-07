@@ -73,7 +73,7 @@ export function TournamentsSection({
             </p>
           </div>
 
-          <div role="tablist" aria-label="تصفية البطولات" className="flex items-center gap-1 rounded-full border border-hairline bg-surface p-1">
+          <div role="tablist" aria-label="تصفية البطولات" className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-hairline bg-surface p-1">
             {FILTER_OPTIONS.map((opt) => {
               const isActive = activeFilter === opt.id;
               return (
@@ -83,7 +83,7 @@ export function TournamentsSection({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => onChangeFilter(opt.id)}
-                  className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-3.5 text-xs font-extrabold transition-colors ${
+                  className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-extrabold transition-colors sm:px-3.5 ${
                     isActive ? 'bg-gold text-gold-ink' : 'text-muted hover:bg-surface-2'
                   }`}
                 >

@@ -61,7 +61,7 @@ export function NotificationsBell({ userId, notifications, loading, onRefresh }:
       </button>
 
       {open && (
-        <div className="card absolute left-0 top-12 z-50 w-[320px] max-w-[calc(100vw-2rem)] overflow-hidden p-0">
+        <div className="card absolute left-1/2 top-12 z-50 w-[320px] max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-hidden p-0">
           <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
             <p className="text-sm font-extrabold text-ink">الإشعارات</p>
             {marking && <Loader2 className="h-4 w-4 animate-spin text-muted" aria-hidden="true" />}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Loader2, ShieldCheck, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { MuRexLogoFull } from './MuRexLogo';
 
 interface AuthModalProps {
   open: boolean;
@@ -50,7 +51,8 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-display text-2xl font-extrabold leading-tight text-ink">ادخل بجوجل</h2>
+            <MuRexLogoFull className="w-36" />
+            <h2 className="mt-4 font-display text-2xl font-extrabold leading-tight text-ink">ادخل بجوجل</h2>
             <p className="mt-1.5 text-sm leading-relaxed text-muted">
               من غير كلمة سر. اختار حساب جوجل وخلاص.
             </p>

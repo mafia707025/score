@@ -69,47 +69,47 @@ export function ProfileSection({
           {/* بياناتي */}
           <div className="card p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/15 text-gold-dark">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gold/15 text-gold-dark">
                   <UserRound className="h-6 w-6" aria-hidden="true" />
                 </span>
-                <div>
-                  <p className="font-display text-lg font-extrabold text-ink">
+                <div className="min-w-0">
+                  <p className="font-display break-words text-lg font-extrabold text-ink">
                     {profile?.fullName ?? user.email?.split('@')[0] ?? 'لاعب'}
                   </p>
                   <button
                     type="button"
                     onClick={() => void copyCode()}
-                    className="mt-0.5 inline-flex items-center gap-1 text-xs font-extrabold text-gold-dark"
+                    className="mt-0.5 inline-flex max-w-full items-center gap-1 text-xs font-extrabold text-gold-dark"
                     aria-label="انسخ كود حسابك"
                   >
-                    كود حسابك: <span className="font-brand tracking-wide" dir="ltr">{profile?.code ?? '—'}</span>
-                    <ClipboardCopy className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="shrink-0">كود حسابك:</span> <span className="font-brand tracking-wide" dir="ltr">{profile?.code ?? '—'}</span>
+                    <ClipboardCopy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   </button>
                 </div>
               </div>
-              <button type="button" onClick={onEditProfile} className="btn-ghost min-h-[44px] px-4 text-xs">
+              <button type="button" onClick={onEditProfile} className="btn-ghost min-h-[44px] shrink-0 px-3 text-xs sm:px-4">
                 عدّل بياناتي
               </button>
             </div>
 
             <dl className="mt-5 space-y-3 border-t border-hairline pt-4 text-sm">
               <div className="flex items-center justify-between gap-3">
-                <dt className="inline-flex items-center gap-1.5 font-bold text-muted">
+                <dt className="inline-flex shrink-0 items-center gap-1.5 font-bold text-muted">
                   <Gamepad2 className="h-4 w-4 text-gold" aria-hidden="true" />
                   اسمي داخل اللعبة
                 </dt>
-                <dd className="font-extrabold text-ink" dir="ltr">{profile?.gameHandle ?? '—'}</dd>
+                <dd className="min-w-0 truncate font-extrabold text-ink" dir="ltr">{profile?.gameHandle ?? '—'}</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="inline-flex items-center gap-1.5 font-bold text-muted">
+                <dt className="inline-flex shrink-0 items-center gap-1.5 font-bold text-muted">
                   <Phone className="h-4 w-4 text-gold" aria-hidden="true" />
                   الموبايل
                 </dt>
-                <dd className="font-extrabold tabular-nums text-ink" dir="ltr">{profile?.phone ?? '—'}</dd>
+                <dd className="min-w-0 truncate font-extrabold tabular-nums text-ink" dir="ltr">{profile?.phone ?? '—'}</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="inline-flex items-center gap-1.5 font-bold text-muted">
+                <dt className="inline-flex shrink-0 items-center gap-1.5 font-bold text-muted">
                   <Mail className="h-4 w-4 text-gold" aria-hidden="true" />
                   الإيميل
                 </dt>
@@ -148,12 +148,12 @@ export function ProfileSection({
               ) : (
                 <ul className="mt-2 divide-y divide-hairline">
                   {transactions.slice(0, 5).map((tx) => (
-                    <li key={tx.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                      <span className="font-bold text-ink">{tx.label}</span>
-                      <span className="text-xs font-bold text-muted tabular-nums">
+                    <li key={tx.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-sm">
+                      <span className="min-w-0 flex-1 break-words font-bold text-ink">{tx.label}</span>
+                      <span className="shrink-0 text-xs font-bold text-muted tabular-nums">
                         {formatArabicDateTime(tx.createdAtISO)}
                       </span>
-                      <span className={`font-extrabold tabular-nums ${tx.direction === 'in' ? 'text-success' : 'text-danger'}`}>
+                      <span className={`shrink-0 font-extrabold tabular-nums ${tx.direction === 'in' ? 'text-success' : 'text-danger'}`}>
                         {tx.direction === 'in' ? '+' : tx.direction === 'out' ? '−' : ''}
                         {formatCoins(tx.amount)}
                       </span>

@@ -5,7 +5,7 @@ import type { AppNotification, MyProfile } from '../lib/playerApi';
 import type { ThemeMode } from '../lib/theme';
 import { formatCoins } from '../utils/coins';
 import { NotificationsBell } from './NotificationsBell';
-import { ScoreShield } from './ScoreLogo';
+import { MuRexLogo } from './MuRexLogo';
 
 interface HeaderBarProps {
   user: SupabaseUser | null;
@@ -25,6 +25,7 @@ const NAV_LINKS = [
   { id: 'booking', label: 'الحجز' },
   { id: 'balance', label: 'رصيدي' },
   { id: 'store', label: 'المتجر' },
+  { id: 'exchange', label: 'التبديل' },
   { id: 'profile', label: 'بروفايلي' },
   { id: 'progress', label: 'تقدمك' },
 ] as const;
@@ -59,13 +60,10 @@ export function HeaderBar({
             e.preventDefault();
             go('tournaments');
           }}
-          className="flex shrink-0 items-center gap-2"
-          aria-label="SCORE"
+          className="flex min-w-0 shrink-0 items-center gap-2"
+          aria-label="MuRex"
         >
-          <ScoreShield className="h-9" />
-          <span className="font-brand text-2xl font-extrabold italic tracking-[0.05em] text-ink" dir="ltr">
-            SCORE
-          </span>
+          <MuRexLogo />
         </a>
 
         <nav aria-label="التنقل الرئيسي" className="hidden items-center gap-1 lg:flex">
@@ -105,11 +103,13 @@ export function HeaderBar({
               <button
                 type="button"
                 onClick={() => go('balance')}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-gold/15 px-3 text-xs font-extrabold text-gold-dark tabular-nums"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-gold/15 px-2.5 text-xs font-extrabold text-gold-dark tabular-nums sm:px-3"
                 aria-label="رصيدي"
               >
-                <Wallet className="h-4 w-4" aria-hidden="true" />
-                <span>{balance === null ? '—' : formatCoins(balance)}</span>
+                <Wallet className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="hidden min-[420px]:inline">
+                  {balance === null ? '—' : formatCoins(balance)}
+                </span>
               </button>
               <button
                 type="button"
@@ -124,7 +124,7 @@ export function HeaderBar({
                 type="button"
                 onClick={onSignOut}
                 aria-label="تسجيل الخروج"
-                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:border-gold hover:text-gold-dark"
+                className="hidden min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-hairline text-muted transition-colors hover:border-gold hover:text-gold-dark lg:inline-flex"
               >
                 <LogOut className="h-4.5 w-4.5" aria-hidden="true" />
               </button>

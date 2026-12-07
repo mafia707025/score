@@ -81,16 +81,16 @@ export function MyProgressSection({ user, profile, matches, loading, onSignIn }:
         ) : (
           <div className="mt-6 space-y-4">
             <div className="card grid grid-cols-3 divide-x divide-hairline p-4 text-center" dir="ltr">
-              <div>
+              <div className="min-w-0 px-1">
                 <p className="font-brand text-2xl font-extrabold leading-none tabular-nums text-ink">{myMatches.length}</p>
                 <p className="mt-1.5 text-[11px] font-bold text-muted">ماتشات</p>
               </div>
-              <div>
+              <div className="min-w-0 px-1">
                 <p className="font-brand text-2xl font-extrabold leading-none tabular-nums text-success">{wins}</p>
                 <p className="mt-1.5 text-[11px] font-bold text-muted">فوز</p>
               </div>
-              <div>
-                <p className="font-display text-base font-extrabold leading-tight text-ink">
+              <div className="min-w-0 px-1">
+                <p className="font-display break-words text-base font-extrabold leading-tight text-ink">
                   {getRoundLabel(myMatches[0].round)}
                 </p>
                 <p className="mt-1.5 text-[11px] font-bold text-muted">آخر دور وصلته</p>

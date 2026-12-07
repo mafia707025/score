@@ -1,8 +1,16 @@
 import { useState } from 'react';
-import { Banknote, History, Loader2, Package, Wallet } from 'lucide-react';
+import { Banknote, CheckCircle2, History, Loader2, Package, Wallet } from 'lucide-react';
 import type { CashoutRequest, BalanceTransaction, MyProfile } from '../lib/playerApi';
 import { isValidCashNumber, requestCashout } from '../lib/playerApi';
-import { cashoutEgp, formatCoins, CASHOUT_MIN_COINS, RECHARGE_PACKAGES } from '../utils/coins';
+import {
+  buildRechargeMessage,
+  cashoutEgp,
+  formatCoins,
+  rechargeWhatsappUrl,
+  CASHOUT_MIN_COINS,
+  RECHARGE_PACKAGES,
+  type RechargePackage,
+} from '../utils/coins';
 import { CASHOUT_STATUS_LABELS } from '../data/constants';
 import { formatArabicDateTime } from '../utils/championshipLogic';
 
@@ -25,12 +33,26 @@ export function BalanceSection({
   const [cashNumber, setCashNumber] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [selectedPkg, setSelectedPkg] = useState<number | null>(null);
 
   const balance = profile?.balance ?? 0;
   const coinsNum = Number(coins) || 0;
   const egp = cashoutEgp(coinsNum);
   const cashNumberValid = isValidCashNumber(cashNumber);
   const amountValid = Number.isInteger(coinsNum) && coinsNum >= CASHOUT_MIN_COINS && coinsNum <= balance;
+
+  /** دوسة على باقة: أنيميشن على الكارت الأول، وبعدها بيفتح واتساب للدفع. */
+  const handlePackageClick = (pkg: RechargePackage) => {
+    if (selectedPkg !== null) return;
+    setSelectedPkg(pkg.coins);
+    const url = rechargeWhatsappUrl(
+      buildRechargeMessage(pkg.coins, pkg.bonus, profile?.code ?? null),
+    );
+    window.setTimeout(() => {
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setSelectedPkg(null);
+    }, 700);
+  };
 
   const handleCashout = async () => {
     if (!amountValid || !cashNumberValid) return;
@@ -76,8 +98,8 @@ export function BalanceSection({
             </div>
             <p className="mt-4 text-sm leading-relaxed text-muted">
               كل حاجة في الموقع بالعملات: اشتراك البطولات، جوائز البطولات،
-              والشراء من المتجر. الشحن بيكون عن طريق الإدارة أو وكيل الشحن —
-              ابعت للمشرف كود حسابك ({profile?.code ?? '—'}) وقيمة الشحن.
+              والشراء من المتجر. دوس على باقة من اللي تحت عشان تكمل الدفع على واتساب —
+              أو ابعت للمشرف كود حسابك ({profile?.code ?? '—'}) وقيمة الشحن.
             </p>
             <p className="mt-2 text-sm font-bold text-muted">
               1 عملة = 1 جنيه وقت الشراء.
@@ -89,21 +111,48 @@ export function BalanceSection({
                 باقات الشحن
               </p>
               <ul className="mt-3 grid grid-cols-2 gap-2">
-                {RECHARGE_PACKAGES.map((pkg) => (
-                  <li key={pkg.coins} className="rounded-xl border border-hairline bg-canvas px-3 py-2.5 text-center">
-                    <p className="text-sm font-extrabold tabular-nums text-ink">
-                      {formatCoins(pkg.coins)}
-                    </p>
-                    {pkg.bonus > 0 ? (
-                      <p className="mt-0.5 text-xs font-bold text-success">
-                        +{formatCoins(pkg.bonus)} هدية
-                      </p>
-                    ) : (
-                      <p className="mt-0.5 text-xs font-bold text-muted">من غير هدية</p>
-                    )}
-                  </li>
-                ))}
+                {RECHARGE_PACKAGES.map((pkg) => {
+                  const selected = selectedPkg === pkg.coins;
+                  return (
+                    <li key={pkg.coins} className="min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => handlePackageClick(pkg)}
+                        aria-pressed={selected}
+                        className={`flex min-h-[76px] w-full flex-col items-center justify-center rounded-xl border px-2 py-2.5 text-center transition-all duration-200 active:scale-95 ${
+                          selected
+                            ? 'scale-[1.04] border-gold bg-gold/15 shadow-[0_0_0_2px_rgba(245,176,65,0.35)]'
+                            : 'border-hairline bg-canvas hover:border-gold/60'
+                        }`}
+                      >
+                        <span className="text-sm font-extrabold tabular-nums text-ink">
+                          {formatCoins(pkg.coins)}
+                        </span>
+                        {pkg.bonus > 0 ? (
+                          <span className="mt-0.5 text-xs font-bold text-success">
+                            +{formatCoins(pkg.bonus)} هدية
+                          </span>
+                        ) : (
+                          <span className="mt-0.5 text-xs font-bold text-muted">من غير هدية</span>
+                        )}
+                        {selected ? (
+                          <span className="mt-0.5 text-xs font-extrabold text-gold-dark">
+                            تم اختيار الباقة ✓
+                          </span>
+                        ) : (
+                          <span className="mt-0.5 text-xs font-extrabold tabular-nums text-ink">
+                            {pkg.coins} جنيه
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
+              <p className="mt-2.5 text-[11px] font-semibold leading-relaxed text-muted">
+                دوس على الباقة عشان تكمل الدفع على واتساب — هتدفع فودافون كاش في الشات،
+                والإدارة بتشحن رصيدك بعد ما تتأكد من الدفع.
+              </p>
             </div>
           </div>
 
@@ -245,13 +294,13 @@ export function BalanceSection({
           ) : (
             <ul className="mt-3 divide-y divide-hairline">
               {transactions.map((tx) => (
-                <li key={tx.id} className="flex items-center justify-between gap-3 py-2.5">
-                  <span className="text-sm font-bold text-ink">{tx.label}</span>
-                  <span className="text-xs font-bold text-muted tabular-nums">
+                <li key={tx.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5">
+                  <span className="min-w-0 flex-1 break-words text-sm font-bold text-ink">{tx.label}</span>
+                  <span className="shrink-0 text-xs font-bold text-muted tabular-nums">
                     {formatArabicDateTime(tx.createdAtISO)}
                   </span>
                   <span
-                    className={`text-sm font-extrabold tabular-nums ${
+                    className={`shrink-0 text-sm font-extrabold tabular-nums ${
                       tx.direction === 'in' ? 'text-success' : 'text-danger'
                     }`}
                   >
