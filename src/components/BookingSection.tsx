@@ -189,7 +189,7 @@ export function BookingSection({
                   لازم تسجّل دخول الأول عشان تحجز.
                 </p>
                 <p className="text-sm text-[#5C6B7F]">
-                  الحجز باسمك من رصيدك، وبيتأكد على طول بعد ما تدفع.
+                  الحجز بيتخصم من رصيدك فورًا، ومكانك بيتأكد على طول.
                 </p>
                 <button type="button" onClick={onSignIn} className="btn-gold px-5 text-sm">
                   سجّل دخول
