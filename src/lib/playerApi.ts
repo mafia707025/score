@@ -33,6 +33,13 @@ export class BookingNotReadyError extends Error {
   }
 }
 
+export class SessionExpiredError extends Error {
+  constructor() {
+    super('جلسة الدخول انتهت — سجّل دخول تاني وأكمل الحجز.');
+    this.name = 'SessionExpiredError';
+  }
+}
+
 export class AlreadyRegisteredError extends Error {
   constructor() {
     super('انت مسجل في البطولة دي بالفعل — مكانك محفوظ.');
@@ -210,6 +217,15 @@ export async function registerWithBalance(
     const message = (error.message ?? '').toLowerCase();
     if (code === 'PGRST202' || code === '42883' || message.includes('could not find the function')) {
       throw new BookingNotReadyError();
+    }
+    if (
+      code === 'PGRST301' ||
+      code === '401' ||
+      message.includes('login required') ||
+      message.includes('jwt') ||
+      message.includes('not authenticated')
+    ) {
+      throw new SessionExpiredError();
     }
     if (
       code === '23505' ||

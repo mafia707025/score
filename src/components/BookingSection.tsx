@@ -13,7 +13,7 @@ import {
 /** أقصى محاولة حجز كل 15 ثانية — حماية بسيطة من تكرار الضغط */
 const ATTEMPT_COOLDOWN_MS = 15000;
 
-type ErrorKind = 'error' | 'balance' | 'already';
+type ErrorKind = 'error' | 'balance' | 'already' | 'session';
 
 interface BookingSectionProps {
   tournaments: TournamentItem[];
@@ -150,7 +150,13 @@ export function BookingSection({
     } catch (err) {
       const name = err instanceof Error ? err.name : '';
       setErrorKind(
-        name === 'InsufficientBalanceError' ? 'balance' : name === 'AlreadyRegisteredError' ? 'already' : 'error',
+        name === 'InsufficientBalanceError'
+          ? 'balance'
+          : name === 'AlreadyRegisteredError'
+            ? 'already'
+            : name === 'SessionExpiredError'
+              ? 'session'
+              : 'error',
       );
       setError(err instanceof Error ? err.message : 'الحجز مشتمش، حاول تاني.');
       setCooldownUntil(lastAttemptRef.current + ATTEMPT_COOLDOWN_MS);
@@ -353,6 +359,15 @@ export function BookingSection({
                         >
                           اشحن رصيدك على واتساب
                         </a>
+                      )}
+                      {errorKind === 'session' && (
+                        <button
+                          type="button"
+                          onClick={onSignIn}
+                          className="mt-2 inline-block text-sm font-extrabold underline"
+                        >
+                          سجّل دخول تاني
+                        </button>
                       )}
                       {errorKind === 'error' && (
                         <a
