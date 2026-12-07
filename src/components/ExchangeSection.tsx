@@ -539,7 +539,7 @@ export function ExchangeSection({
                           شحن {o.game ?? 'لعبة'} — {o.title}
                         </span>
                         <span className="font-bold tabular-nums text-muted">{formatCoins(o.priceCoins)}</span>
-                        <span className="text-xs font-bold text-muted" dir="ltr">{o.gameId}</span>
+                        <span className="min-w-0 break-all text-xs font-bold text-muted" dir="ltr">{o.gameId}</span>
                         <span className="text-xs font-bold text-muted tabular-nums">
                           {formatArabicDateTime(o.createdAtISO)}
                         </span>

@@ -81,7 +81,7 @@ export function ProfileSection({
                   <button
                     type="button"
                     onClick={() => void copyCode()}
-                    className="mt-0.5 inline-flex max-w-full items-center gap-1 text-xs font-extrabold text-gold-dark"
+                    className="mt-0.5 inline-flex max-w-full items-center gap-1 whitespace-nowrap text-xs font-extrabold text-gold-dark"
                     aria-label="انسخ كود حسابك"
                   >
                     <span className="shrink-0">كود حسابك:</span> <span className="font-brand tracking-wide" dir="ltr">{profile?.code ?? '—'}</span>
@@ -149,15 +149,17 @@ export function ProfileSection({
               ) : (
                 <ul className="mt-2 divide-y divide-hairline">
                   {transactions.slice(0, 5).map((tx) => (
-                    <li key={tx.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-sm">
-                      <span className="min-w-0 flex-1 break-words font-bold text-ink">{tx.label}</span>
-                      <span className="shrink-0 text-xs font-bold text-muted tabular-nums">
+                    <li key={tx.id} className="py-2 text-sm">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="min-w-0 flex-1 break-words font-bold text-ink">{tx.label}</span>
+                        <span className={`shrink-0 font-extrabold tabular-nums ${tx.direction === 'in' ? 'text-success' : 'text-danger'}`}>
+                          {tx.direction === 'in' ? '+' : tx.direction === 'out' ? '−' : ''}
+                          {formatCoins(tx.amount)}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs font-bold text-muted tabular-nums">
                         {formatArabicDateTime(tx.createdAtISO)}
-                      </span>
-                      <span className={`shrink-0 font-extrabold tabular-nums ${tx.direction === 'in' ? 'text-success' : 'text-danger'}`}>
-                        {tx.direction === 'in' ? '+' : tx.direction === 'out' ? '−' : ''}
-                        {formatCoins(tx.amount)}
-                      </span>
+                      </p>
                     </li>
                   ))}
                 </ul>

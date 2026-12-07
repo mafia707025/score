@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Bell, CheckCheck, Loader2 } from 'lucide-react';
 import type { AppNotification } from '../lib/playerApi';
 import { markAllNotificationsRead } from '../lib/playerApi';
@@ -14,6 +15,7 @@ interface NotificationsBellProps {
 export function NotificationsBell({ userId, notifications, loading, onRefresh }: NotificationsBellProps) {
   const [open, setOpen] = useState(false);
   const [marking, setMarking] = useState(false);
+  const buttonRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const unread = notifications.filter((n) => !n.isRead).length;
@@ -21,7 +23,10 @@ export function NotificationsBell({ userId, notifications, loading, onRefresh }:
   useEffect(() => {
     if (!open) return;
     const onClick = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (panelRef.current?.contains(target)) return;
+      if (buttonRef.current?.contains(target)) return;
+      setOpen(false);
     };
     document.addEventListener('mousedown', onClick);
     return () => document.removeEventListener('mousedown', onClick);
@@ -44,7 +49,7 @@ export function NotificationsBell({ userId, notifications, loading, onRefresh }:
   };
 
   return (
-    <div ref={panelRef} className="relative">
+    <div ref={buttonRef} className="relative">
       <button
         type="button"
         onClick={() => void handleOpen()}
@@ -60,51 +65,53 @@ export function NotificationsBell({ userId, notifications, loading, onRefresh }:
         )}
       </button>
 
-      {open && (
-        <div className="card absolute left-1/2 top-12 z-50 w-[320px] max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-hidden p-0">
-          <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
-            <p className="text-sm font-extrabold text-ink">الإشعارات</p>
-            {marking && <Loader2 className="h-4 w-4 animate-spin text-muted" aria-hidden="true" />}
-          </div>
+      {open &&
+        createPortal(
+          <div ref={panelRef} className="card fixed inset-x-4 top-16 z-50 mx-auto max-w-[420px] overflow-hidden p-0">
+            <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
+              <p className="text-sm font-extrabold text-ink">الإشعارات</p>
+              {marking && <Loader2 className="h-4 w-4 animate-spin text-muted" aria-hidden="true" />}
+            </div>
 
-          {loading ? (
-            <p className="px-4 py-6 text-center text-sm font-bold text-muted">بنجيب إشعاراتك...</p>
-          ) : notifications.length === 0 ? (
-            <p className="px-4 py-6 text-center text-sm font-bold text-muted">
-              مفيش إشعارات لسه — أول ما يحصل حاجة على حسابك هتظهر هنا.
-            </p>
-          ) : (
-            <ul className="max-h-[380px] divide-y divide-hairline overflow-y-auto">
-              {notifications.map((n) => (
-                <li key={n.id} className={`px-4 py-3 ${n.isRead ? '' : 'bg-gold/5'}`}>
-                  <p className="flex items-center gap-2 text-sm font-extrabold text-ink">
-                    {!n.isRead && <span className="h-2 w-2 shrink-0 rounded-full bg-gold" aria-hidden="true" />}
-                    <span>{n.title ?? 'إشعار'}</span>
-                  </p>
-                  {n.body && <p className="mt-1 text-xs leading-relaxed text-muted">{n.body}</p>}
-                  <p className="mt-1 text-[11px] font-semibold text-muted tabular-nums">
-                    {formatArabicDateTime(n.createdAtISO)}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
+            {loading ? (
+              <p className="px-4 py-6 text-center text-sm font-bold text-muted">بنجيب إشعاراتك...</p>
+            ) : notifications.length === 0 ? (
+              <p className="px-4 py-6 text-center text-sm font-bold text-muted">
+                مفيش إشعارات لسه — أول ما يحصل حاجة على حسابك هتظهر هنا.
+              </p>
+            ) : (
+              <ul className="max-h-[380px] divide-y divide-hairline overflow-y-auto">
+                {notifications.map((n) => (
+                  <li key={n.id} className={`px-4 py-3 ${n.isRead ? '' : 'bg-gold/5'}`}>
+                    <p className="flex items-center gap-2 text-sm font-extrabold text-ink">
+                      {!n.isRead && <span className="h-2 w-2 shrink-0 rounded-full bg-gold" aria-hidden="true" />}
+                      <span className="min-w-0 break-words">{n.title ?? 'إشعار'}</span>
+                    </p>
+                    {n.body && <p className="mt-1 break-words text-xs leading-relaxed text-muted">{n.body}</p>}
+                    <p className="mt-1 text-[11px] font-semibold text-muted tabular-nums">
+                      {formatArabicDateTime(n.createdAtISO)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
 
-          <div className="flex items-center justify-between border-t border-hairline px-4 py-2.5">
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-muted">
-              <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              فتح القايمة بيعلّم الكل كمقروء
-            </span>
-            <button
-              type="button"
-              onClick={onRefresh}
-              className="text-xs font-extrabold text-gold-dark hover:underline"
-            >
-              تحديث
-            </button>
-          </div>
-        </div>
-      )}
+            <div className="flex items-center justify-between gap-2 border-t border-hairline px-4 py-2.5">
+              <span className="inline-flex min-w-0 items-center gap-1 text-[11px] font-bold text-muted">
+                <CheckCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">فتح القايمة بيعلّم الكل كمقروء</span>
+              </span>
+              <button
+                type="button"
+                onClick={onRefresh}
+                className="shrink-0 text-xs font-extrabold text-gold-dark hover:underline"
+              >
+                تحديث
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

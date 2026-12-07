@@ -35,7 +35,6 @@ export function BalanceSection({
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [selectedPkg, setSelectedPkg] = useState<number | null>(null);
 
-  const balanceKnown = profile?.balance != null;
   const balance = profile?.balance ?? 0;
   const coinsNum = Number(coins) || 0;
   const egp = cashoutEgp(coinsNum);
@@ -93,7 +92,7 @@ export function BalanceSection({
               <div>
                 <p className="text-xs font-bold text-muted">رصيدك الحالي</p>
                 <p className="font-brand text-3xl font-extrabold tabular-nums text-ink">
-                  {balanceKnown ? formatCoins(balance) : '—'}
+                  {formatCoins(balance)}
                 </p>
               </div>
             </div>
@@ -295,19 +294,21 @@ export function BalanceSection({
           ) : (
             <ul className="mt-3 divide-y divide-hairline">
               {transactions.map((tx) => (
-                <li key={tx.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5">
-                  <span className="min-w-0 flex-1 break-words text-sm font-bold text-ink">{tx.label}</span>
-                  <span className="shrink-0 text-xs font-bold text-muted tabular-nums">
+                <li key={tx.id} className="py-2.5 text-sm">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="min-w-0 flex-1 break-words font-bold text-ink">{tx.label}</span>
+                    <span
+                      className={`shrink-0 font-extrabold tabular-nums ${
+                        tx.direction === 'in' ? 'text-success' : 'text-danger'
+                      }`}
+                    >
+                      {tx.direction === 'in' ? '+' : tx.direction === 'out' ? '−' : ''}
+                      {formatCoins(tx.amount)}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs font-bold text-muted tabular-nums">
                     {formatArabicDateTime(tx.createdAtISO)}
-                  </span>
-                  <span
-                    className={`shrink-0 text-sm font-extrabold tabular-nums ${
-                      tx.direction === 'in' ? 'text-success' : 'text-danger'
-                    }`}
-                  >
-                    {tx.direction === 'in' ? '+' : tx.direction === 'out' ? '−' : ''}
-                    {formatCoins(tx.amount)}
-                  </span>
+                  </p>
                 </li>
               ))}
             </ul>
