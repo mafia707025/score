@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { LogOut, Menu, Moon, Sun, User, Wallet, X } from 'lucide-react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import type { AppNotification, MyProfile } from '../lib/playerApi';
+import { ROUTES, routeHref, type RouteId } from '../lib/routes';
 import type { ThemeMode } from '../lib/theme';
 import { formatCoins } from '../utils/coins';
 import { NotificationsBell } from './NotificationsBell';
@@ -15,20 +16,11 @@ interface HeaderBarProps {
   notifications: AppNotification[];
   notificationsLoading: boolean;
   onRefreshNotifications: () => void;
-  onNavigate: (sectionId: string) => void;
+  activeRoute: RouteId;
+  onNavigate: (routeId: RouteId) => void;
   onSignIn: () => void;
   onSignOut: () => void;
 }
-
-const NAV_LINKS = [
-  { id: 'tournaments', label: 'البطولات' },
-  { id: 'booking', label: 'الحجز' },
-  { id: 'balance', label: 'رصيدي' },
-  { id: 'store', label: 'المتجر' },
-  { id: 'exchange', label: 'التبديل' },
-  { id: 'profile', label: 'بروفايلي' },
-  { id: 'progress', label: 'تقدمك' },
-] as const;
 
 export function HeaderBar({
   user,
@@ -38,6 +30,7 @@ export function HeaderBar({
   notifications,
   notificationsLoading,
   onRefreshNotifications,
+  activeRoute,
   onNavigate,
   onSignIn,
   onSignOut,
@@ -46,7 +39,7 @@ export function HeaderBar({
   const balance = profile?.balance ?? null;
   const shortName = profile?.fullName ?? (user?.email ? user.email.split('@')[0] : '');
 
-  const go = (id: string) => {
+  const go = (id: RouteId) => {
     setMenuOpen(false);
     onNavigate(id);
   };
@@ -55,11 +48,8 @@ export function HeaderBar({
     <header className="sticky top-0 z-40 border-b border-hairline bg-surface/92 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
         <a
-          href="#tournaments"
-          onClick={(e) => {
-            e.preventDefault();
-            go('tournaments');
-          }}
+          href="#/tournaments"
+          onClick={() => setMenuOpen(false)}
           className="flex min-w-0 shrink-0 items-center gap-2"
           aria-label="MuRex"
         >
@@ -67,15 +57,17 @@ export function HeaderBar({
         </a>
 
         <nav aria-label="التنقل الرئيسي" className="hidden items-center gap-1 lg:flex">
-          {NAV_LINKS.map((link) => (
+          {ROUTES.map((link) => (
             <a
               key={link.id}
-              href={`#${link.id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                go(link.id);
-              }}
-              className="rounded-full px-3 py-2 text-sm font-bold text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+              href={routeHref(link.id)}
+              aria-current={link.id === activeRoute ? 'page' : undefined}
+              onClick={() => setMenuOpen(false)}
+              className={
+                link.id === activeRoute
+                  ? 'rounded-full bg-gold/15 px-3 py-2 text-sm font-extrabold text-gold-dark transition-colors'
+                  : 'rounded-full px-3 py-2 text-sm font-bold text-muted transition-colors hover:bg-surface-2 hover:text-ink'
+              }
             >
               {link.label}
             </a>
@@ -150,15 +142,17 @@ export function HeaderBar({
 
       {menuOpen && (
         <nav aria-label="قائمة الأقسام" className="border-t border-hairline bg-surface px-4 py-2 lg:hidden">
-          {NAV_LINKS.map((link) => (
+          {ROUTES.map((link) => (
             <a
               key={link.id}
-              href={`#${link.id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                go(link.id);
-              }}
-              className="flex min-h-[44px] items-center rounded-xl px-3 text-sm font-bold text-ink hover:bg-surface-2"
+              href={routeHref(link.id)}
+              aria-current={link.id === activeRoute ? 'page' : undefined}
+              onClick={() => setMenuOpen(false)}
+              className={
+                link.id === activeRoute
+                  ? 'flex min-h-[44px] items-center rounded-xl bg-gold/15 px-3 text-sm font-extrabold text-gold-dark'
+                  : 'flex min-h-[44px] items-center rounded-xl px-3 text-sm font-bold text-ink hover:bg-surface-2'
+              }
             >
               {link.label}
             </a>

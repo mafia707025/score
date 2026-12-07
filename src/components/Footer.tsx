@@ -1,13 +1,9 @@
 import { Wifi } from 'lucide-react';
 import { MUREX_LOGO_URL } from '../data/constants';
+import { ROUTES, routeHref } from '../lib/routes';
 import { MuRexLogo } from './MuRexLogo';
 
-interface FooterProps {
-  sections: { id: string; label: string }[];
-  onNavigate: (sectionId: string) => void;
-}
-
-export function Footer({ sections, onNavigate }: FooterProps) {
+export function Footer() {
   return (
     <footer className="border-t border-hairline bg-surface py-8">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
@@ -17,17 +13,13 @@ export function Footer({ sections, onNavigate }: FooterProps) {
           </span>
 
           <nav aria-label="روابط الفوتر" className="flex flex-wrap items-center gap-4 text-sm font-bold text-muted">
-            {sections.map((section) => (
+            {ROUTES.map((route) => (
               <a
-                key={section.id}
-                href={`#${section.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(section.id);
-                }}
+                key={route.id}
+                href={routeHref(route.id)}
                 className="transition-colors hover:text-gold-dark"
               >
-                {section.label}
+                {route.label}
               </a>
             ))}
           </nav>

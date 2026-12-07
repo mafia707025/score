@@ -1,6 +1,7 @@
 import { ClipboardCopy, Gamepad2, Mail, Phone, UserRound, Wallet } from 'lucide-react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import type { BalanceTransaction, CashoutRequest, MyProfile, StoreOrder } from '../lib/playerApi';
+import type { RouteId } from '../lib/routes';
 import type { TournamentItem } from '../types';
 import { formatCoins } from '../utils/coins';
 import { CASHOUT_STATUS_LABELS, ORDER_STATUS_LABELS } from '../data/constants';
@@ -15,7 +16,7 @@ interface ProfileSectionProps {
   tournaments: TournamentItem[];
   loading: boolean;
   onEditProfile: () => void;
-  onNavigate: (sectionId: string) => void;
+  onNavigate: (routeId: RouteId) => void;
 }
 
 export function ProfileSection({
@@ -205,7 +206,7 @@ export function ProfileSection({
                   <span className="font-bold text-ink">{o.itemName} — متجر</span>
                   <span className="font-bold tabular-nums text-muted">{formatCoins(o.priceCoins)}</span>
                   <span className="rounded-full bg-gold/15 px-2.5 py-1 text-[11px] font-extrabold text-gold-dark">
-                    {ORDER_STATUS_LABELS[o.status as keyof typeof ORDER_STATUS_LABELS] ?? 'مستني التوصيل'}
+                    {ORDER_STATUS_LABELS[o.status as keyof typeof ORDER_STATUS_LABELS] ?? 'مستني الشحن'}
                   </span>
                 </li>
               ))}
