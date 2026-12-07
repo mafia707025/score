@@ -43,7 +43,7 @@ function BracketMatchCard({ slot, isFinal = false }: MatchCardProps) {
   return (
     <div
       data-testid={`bracket-slot-${slot.round}-${slot.matchNumber}`}
-      className={`w-[232px] shrink-0 overflow-hidden rounded-lg border ${
+      className={`w-[232px] shrink-0 overflow-hidden rounded-[14px] border ${
         isFinal
           ? 'border-[#F5B041] bg-[#16191F]'
           : m
@@ -175,7 +175,7 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
             return (
               <div
                 key={round.key}
-                className="min-w-[104px] flex-1 rounded-xl border border-white/10 bg-[#13161B] px-3 py-2.5"
+                className="min-w-[104px] flex-1 rounded-[14px] border border-white/10 bg-[#11161E] px-3 py-2.5"
               >
                 <div className="text-xs font-bold text-white">{round.label}</div>
                 <div className="mt-1 text-[11px] font-semibold text-[#94A2B3] tabular-nums">
@@ -203,7 +203,7 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
         <div
           role="tablist"
           aria-label="تصفح أدوار جدول المباريات"
-          className="mt-6 flex items-center gap-1.5 overflow-x-auto rounded-xl border border-white/10 bg-[#13161B] p-1.5"
+          className="mt-6 flex items-center gap-1.5 overflow-x-auto rounded-full border border-white/10 bg-[#11161E] p-1.5"
         >
           {REGION_TABS.map((tab) => {
             const isActive = activeRegion === tab.id;
@@ -214,7 +214,7 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveRegion(tab.id)}
-                className={`min-h-[42px] rounded-lg px-3 py-2 text-xs font-extrabold whitespace-nowrap shrink-0 ${
+                className={`min-h-[42px] rounded-full px-3.5 py-2 text-xs font-extrabold whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'bg-[#F5B041] text-[#0B0F14]'
                     : 'text-[#94A2B3] hover:bg-white/5 hover:text-white'
@@ -276,7 +276,7 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
                         return (
                           <li
                             key={slot.code}
-                            className="overflow-hidden rounded-xl border border-white/10 bg-[#13161B]"
+                            className="overflow-hidden rounded-[14px] border border-white/10 bg-[#11161E]"
                           >
                             <div className="flex items-center justify-between border-b border-white/8 bg-[#0E1116] px-3 py-2 text-xs font-bold text-[#94A2B3]">
                               <span className="tabular-nums">{slot.code}</span>

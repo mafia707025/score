@@ -162,7 +162,7 @@ export function RegistrationSection({
                     <button
                       type="button"
                       onClick={handleCopyNumber}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/15 bg-[#13161B] px-4 py-2 text-sm font-bold text-white transition-colors hover:border-[#F5B041] hover:text-[#F5B041]"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-[#13161B] px-4 py-2 text-sm font-bold text-white transition-colors hover:border-[#F5B041] hover:text-[#F5B041]"
                     >
                       {copied ? (
                         <>
@@ -193,7 +193,7 @@ export function RegistrationSection({
                     target="_blank"
                     rel="noopener noreferrer"
                     data-testid="whatsapp-confirm-link"
-                    className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#2A3646] px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-[#25734F]"
+                    className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[#2A3646] px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-[#3A4350]"
                   >
                     <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
                     <span>ابعت صورة التحويل على واتساب</span>
@@ -202,7 +202,7 @@ export function RegistrationSection({
                   <button
                     type="button"
                     onClick={() => setConfirmation(null)}
-                    className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-white/15 bg-transparent px-5 py-3 text-sm font-bold text-[#C9D3DF] transition-colors hover:border-white/35 hover:text-white"
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-white/15 bg-transparent px-5 py-3 text-sm font-bold text-[#C9D3DF] transition-colors hover:border-white/35 hover:text-white"
                   >
                     سجّل لاعب تاني
                   </button>
@@ -320,7 +320,7 @@ export function RegistrationSection({
                       type="button"
                       data-testid="copy-vodafone-btn"
                       onClick={handleCopyNumber}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/15 bg-[#13161B] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:border-[#F5B041] hover:text-[#F5B041]"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-[#13161B] px-4 py-2 text-xs font-extrabold text-white transition-colors hover:border-[#F5B041] hover:text-[#F5B041]"
                     >
                       {copied ? (
                         <>
@@ -350,7 +350,7 @@ export function RegistrationSection({
                   <button
                     type="submit"
                     disabled={!canRegister || submitting}
-                    className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-extrabold transition-colors ${
+                    className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-extrabold transition-colors ${
                       canRegister && !submitting
                         ? 'bg-[#F5B041] text-[#F2F5F9] hover:bg-[#E5A032]'
                         : 'cursor-not-allowed bg-[#0E141B] text-[#94A2B3] dark:bg-[#232A33] dark:text-[#94A2B3]'
