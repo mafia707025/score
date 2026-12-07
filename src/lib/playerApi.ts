@@ -96,20 +96,6 @@ export interface TopupOrder {
   createdAtISO: string | null;
 }
 
-export class SessionExpiredError extends Error {
-  constructor() {
-    super('جلسة الدخول انتهت — سجّل دخول تاني وأكمل الحجز.');
-    this.name = 'SessionExpiredError';
-  }
-}
-
-export class AlreadyRegisteredError extends Error {
-  constructor() {
-    super('انت مسجل في البطولة دي بالفعل — مكانك محفوظ.');
-    this.name = 'AlreadyRegisteredError';
-  }
-}
-
 export class BookingNotReadyError extends Error {
   constructor() {
     super('الحجز أونلاين مش متاح دلوقتي — حاول تاني.');
@@ -157,7 +143,10 @@ function asRow(value: unknown): Row | null {
 function mapProfileRow(row: Row, userId: string | null): MyProfile {
   return {
     userId,
-    code: firstString(row, ['user_code', 'player_code', 'code', 'member_code', 'id']),
+    // كود اللاعب بس (M-xxxx) — رقم الحساب الداخلي (id) ممنوع يظهر
+    // أو يتبعت كبديل: لو مفيش user_code الكود بيبقى null والواجهة
+    // بتطلب من اللاعب يكمّل بياناته بدل ما تعرض الـ uuid.
+    code: firstString(row, ['user_code', 'player_code', 'code', 'member_code']),
     fullName: firstString(row, ['full_name', 'name', 'display_name', 'player_name']),
     email: firstString(row, ['email']),
     phone: firstString(row, ['phone', 'whatsapp', 'mobile']),
@@ -313,22 +302,6 @@ export async function registerWithBalance(
     if (code === 'PGRST202' || code === '42883' || message.includes('could not find the function')) {
       throw new BookingNotReadyError();
     }
-    if (
-      code === 'PGRST301' ||
-      message.includes('login required') ||
-      message.includes('jwt') ||
-      message.includes('not authenticated')
-    ) {
-      throw new SessionExpiredError();
-    }
-    if (
-      code === '23505' ||
-      message.includes('already') ||
-      message.includes('duplicate') ||
-      message.includes('مسجل')
-    ) {
-      throw new AlreadyRegisteredError();
-    }
     if (message.includes('balance') || message.includes('رصيد') || code === '23514') {
       throw new InsufficientBalanceError();
     }
@@ -430,6 +403,9 @@ export async function requestCashout(
     const message = error.message ?? '';
     if (message.includes('الحد الأدنى')) throw new Error(message);
     if (message.includes('فودافون كاش')) throw new Error(message);
+    // رفض طلبات مستنية: السيرفر بيرفض لو العملات المطلوبة + المستنية
+    // أكتر من الرصيد — الرسالة بتتعدّي زي ما هي عشان اللاعب يفهم.
+    if (message.includes('مستنية')) throw new Error(message);
     if (message.includes('رصيد')) throw new InsufficientBalanceError();
     throw new Error('الطلب مشتمش، حاول تاني.');
   }
@@ -476,7 +452,10 @@ export async function requestExchange(
       message.includes('فودافون كاش') ||
       message.includes('باي بال') ||
       message.includes('عدد عملات') ||
-      message.includes('البيانات')
+      message.includes('البيانات') ||
+      // رفض طلبات مستنية: السيرفر بيرفض لو العملات المطلوبة + المستنية
+      // أكتر من الرصيد — الرسالة بتتعدّي زي ما هي عشان اللاعب يفهم.
+      message.includes('مستنية')
     ) {
       throw new Error(message);
     }
