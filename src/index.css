@@ -1,48 +1,55 @@
 @import "tailwindcss";
 
 /* ============================================================
-   MuRex — player site design system (dark default + light mode)
+   MuRex v2.0 — design system (dark default + light mode)
    Tokens are CSS variables so one class works in both themes:
    the `.dark` class on <html> flips the values.
-   Dark (default): Canvas #0F172A · Card #1E293B · Text #F1F5F9
-   Light: Canvas #F6F8FB · Card #FFFFFF · Text #0F172A
-   Accent gold #F5B041 in both.
+   Dark (default): Canvas #0B1020 · Surface #182238 · Elevated #202C43
+   Light: Canvas #F6F8FB · Card #FFFFFF · Text #0B1020
+   Accent primary #635BFF (violet) · secondary #16C7B2 (teal) in both.
+   NOTE: the old class/token names (gold, btn-gold, card-gold…)
+   are kept as the design-system API so frozen files keep working —
+   their VALUES now point at the v2.0 violet accent.
    ============================================================ */
 
 :root {
-  --color-canvas: #0f172a;
-  --color-surface: #1e293b;
-  --color-surface-2: #273449;
-  --color-hairline: #334155;
-  --color-ink: #f1f5f9;
-  --color-muted: #94a3b8;
-  --color-gold: #f5b041;
-  --color-gold-hover: #ffc65c;
-  --color-gold-ink: #0f172a;
-  --color-gold-dark: #f5b041;
+  --color-canvas: #0b1020;
+  --color-surface: #182238;
+  --color-surface-2: #202c43;
+  --color-hairline: #29364c;
+  --color-ink: #f5f7ff;
+  --color-muted: #9ba8bd;
+  --color-gold: #635bff;
+  --color-gold-hover: #7a74ff;
+  --color-gold-ink: #ffffff;
+  --color-gold-dark: #a5a0ff;
+  --color-teal: #16c7b2;
+  --color-warning: #f5b942;
   --color-danger: #f87171;
-  --color-danger-bg: rgba(220, 38, 38, 0.18);
-  --color-success: #4ade80;
-  --color-success-bg: rgba(34, 197, 94, 0.16);
-  --color-placeholder: #94a3b8;
-  --font-display: "Changa", "Cairo", sans-serif;
-  --font-sans: "Cairo", system-ui, -apple-system, sans-serif;
-  --font-brand: "Barlow Condensed", "Changa", sans-serif;
+  --color-danger-bg: rgba(239, 83, 80, 0.18);
+  --color-success: #20c997;
+  --color-success-bg: rgba(32, 201, 151, 0.16);
+  --color-placeholder: #9ba8bd;
+  --font-display: "Inter", "Cairo", sans-serif;
+  --font-sans: "Inter", "Cairo", system-ui, -apple-system, sans-serif;
+  --font-brand: "Cairo", "Inter", sans-serif;
 }
 
 html:not(.dark) {
   --color-canvas: #f6f8fb;
   --color-surface: #ffffff;
-  --color-surface-2: #eef2f7;
+  --color-surface-2: #edf1f7;
   --color-hairline: #e3e9f1;
-  --color-ink: #0f172a;
+  --color-ink: #0b1020;
   --color-muted: #5c6b7f;
-  --color-gold: #f5b041;
-  --color-gold-hover: #e5a032;
-  --color-gold-ink: #0f172a;
-  /* دهبي غامق للفاتح — تباينه 5.5:1 على الخلفية (المطلوب 4.5:1).
-     كان #a86f0c بتباين ~4:1 بس، فالنصوص الصغيرة زي "رصيدي" كانت باهتة. */
-  --color-gold-dark: #8a5c08;
+  --color-gold: #635bff;
+  --color-gold-hover: #5148d6;
+  --color-gold-ink: #ffffff;
+  /* بنفسجي غامق للفاتح — تباينه ~6.4:1 على الأبيض (المطلوب 4.5:1)
+     للنصوص الصغيرة زي الـ eyebrow. */
+  --color-gold-dark: #5148d6;
+  --color-teal: #0e9c8a;
+  --color-warning: #9a6a06;
   --color-danger: #d64545;
   --color-danger-bg: #fdeeee;
   --color-success: #1f8a5b;
@@ -61,6 +68,8 @@ html:not(.dark) {
   --color-gold-hover: var(--color-gold-hover);
   --color-gold-ink: var(--color-gold-ink);
   --color-gold-dark: var(--color-gold-dark);
+  --color-teal: var(--color-teal);
+  --color-warning: var(--color-warning);
   --color-danger: var(--color-danger);
   --color-danger-bg: var(--color-danger-bg);
   --color-success: var(--color-success);
@@ -73,7 +82,7 @@ html:not(.dark) {
 
 @layer base {
   html {
-    font-family: "Cairo", system-ui, -apple-system, sans-serif;
+    font-family: "Inter", "Cairo", system-ui, -apple-system, sans-serif;
     background-color: var(--color-canvas);
     color: var(--color-ink);
     color-scheme: dark;
@@ -100,13 +109,13 @@ html:not(.dark) {
   h2,
   h3,
   h4 {
-    font-family: "Changa", "Cairo", sans-serif;
+    font-family: "Inter", "Cairo", sans-serif;
     letter-spacing: -0.01em;
   }
 
   ::selection {
-    background-color: rgba(245, 176, 65, 0.35);
-    color: #0f172a;
+    background-color: rgba(99, 91, 255, 0.35);
+    color: #ffffff;
   }
 
   button:not(:disabled),
@@ -130,11 +139,11 @@ html:not(.dark) {
 }
 
 .font-display {
-  font-family: "Changa", "Cairo", sans-serif;
+  font-family: "Inter", "Cairo", sans-serif;
 }
 
 .font-brand {
-  font-family: "Barlow Condensed", "Changa", sans-serif;
+  font-family: "Cairo", "Inter", sans-serif;
 }
 
 /* بطاقة موحّدة لكل الأقسام — متدرجة بعمق وظل طبقي */
@@ -159,17 +168,17 @@ html:not(.dark) .card {
 
 /* بطاقة مميزة — تدرج دهبي خفيف وحدود دهبية (رصيدك، ماتشك الجاي) */
 .card-gold {
-  border-color: rgba(245, 176, 65, 0.45);
+  border-color: rgba(99, 91, 255, 0.45);
   background: linear-gradient(
     165deg,
-    rgba(245, 176, 65, 0.14) 0%,
+    rgba(99, 91, 255, 0.14) 0%,
     var(--color-surface) 55%,
     color-mix(in srgb, var(--color-surface) 88%, var(--color-canvas)) 100%
   );
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 10px 28px rgba(2, 6, 23, 0.35),
-    0 0 0 1px rgba(245, 176, 65, 0.08);
+    0 0 0 1px rgba(99, 91, 255, 0.08);
 }
 
 /* بطاقة تفاعلية — رفع وظل وحدود دهبية عند التحويم */
@@ -179,7 +188,7 @@ html:not(.dark) .card {
 
 .card-hover:hover {
   transform: translateY(-3px);
-  border-color: rgba(245, 176, 65, 0.5);
+  border-color: rgba(99, 91, 255, 0.5);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 16px 34px rgba(2, 6, 23, 0.45);
@@ -193,7 +202,7 @@ html:not(.dark) .card-hover:hover {
 
 /* مربع أيقونة متدرج */
 .icon-tile {
-  background: linear-gradient(160deg, rgba(245, 176, 65, 0.28), rgba(245, 176, 65, 0.08));
+  background: linear-gradient(160deg, rgba(99, 91, 255, 0.28), rgba(99, 91, 255, 0.08));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 4px 12px rgba(2, 6, 23, 0.25);
@@ -212,7 +221,7 @@ html:not(.dark) .card-hover:hover {
   height: 3px;
   flex-shrink: 0;
   border-radius: 9999px;
-  background: linear-gradient(to left, var(--color-gold), rgba(245, 176, 65, 0));
+  background: linear-gradient(to left, var(--color-gold), rgba(99, 91, 255, 0));
 }
 
 /* دخول الصفحة — تلاشي + انزلاق خفيف عند تغيير الراوت */
@@ -256,13 +265,13 @@ html:not(.dark) .card-hover:hover {
   gap: 0.5rem;
   min-height: 48px;
   border-radius: 9999px;
-  background: linear-gradient(180deg, #ffcf70 0%, #f5b041 100%);
+  background: linear-gradient(180deg, #8b85ff 0%, #635bff 100%);
   padding: 0.625rem 1.25rem;
   font-size: 0.875rem;
   font-weight: 800;
   color: var(--color-gold-ink);
   box-shadow:
-    0 6px 16px rgba(245, 176, 65, 0.35),
+    0 6px 16px rgba(99, 91, 255, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -270,7 +279,7 @@ html:not(.dark) .card-hover:hover {
 .btn-gold:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow:
-    0 10px 22px rgba(245, 176, 65, 0.45),
+    0 10px 22px rgba(99, 91, 255, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
@@ -304,7 +313,7 @@ html:not(.dark) .card-hover:hover {
 
 .btn-ghost:hover:not(:disabled) {
   transform: translateY(-1px);
-  border-color: rgba(245, 176, 65, 0.65);
+  border-color: rgba(99, 91, 255, 0.65);
   color: var(--color-gold-dark);
   box-shadow: 0 6px 16px rgba(2, 6, 23, 0.2);
 }
@@ -352,7 +361,7 @@ html:not(.dark) .card-hover:hover {
   align-items: center;
   gap: 0.25rem;
   border-radius: 9999px;
-  background-color: rgba(245, 176, 65, 0.14);
+  background-color: rgba(99, 91, 255, 0.14);
   padding: 0.25rem 0.625rem;
   font-size: 11px;
   font-weight: 800;
