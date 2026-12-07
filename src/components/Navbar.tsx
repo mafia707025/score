@@ -160,7 +160,7 @@ export function Navbar({ tournaments, onNavigateSection, theme, onToggleTheme }:
               className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full bg-[#F5B041] px-3 py-2 text-sm font-extrabold text-[#0B0D10] transition-colors hover:bg-[#E5A032] sm:px-4"
             >
               <User className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">دخول</span>
+              <span className="hidden min-[360px]:inline">دخول</span>
             </button>
           )}
 

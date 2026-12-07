@@ -59,9 +59,9 @@ export function HeroSection({
         <img
           src={BILLIARDS_IMAGES.heroEightBall}
           alt=""
-          className="h-full w-full object-cover opacity-30"
+          className="h-full w-full scale-105 object-cover object-center opacity-50"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#050B08] via-[#08130E]/85 to-[#08130E]/55" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050B08] via-[#06100B]/85 to-[#08130E]/30" />
         <div className="absolute inset-0 bg-[radial-gradient(75%_55%_at_50%_0%,rgba(245,176,65,0.20),transparent_70%)]" />
       </div>
 
@@ -93,10 +93,9 @@ export function HeroSection({
           </span>
         </div>
 
-        <h1 className="mt-6 max-w-3xl font-display text-[clamp(2.6rem,7vw,4.6rem)] font-extrabold leading-[1.04] tracking-tight [text-wrap:balance]">
-          بطولاتك
-          <br />
-          <span className="text-[#F5B041]">تبدأ من هنا</span>
+        <h1 className="mt-6 max-w-3xl font-display text-[clamp(2.5rem,6.6vw,4.4rem)] font-extrabold leading-[1.26] tracking-tight">
+          <span className="block">بطولاتك</span>
+          <span className="mt-1 block text-[#F5B041]">تبدأ من هنا</span>
         </h1>
 
         <p className="mt-4 max-w-xl text-base leading-relaxed text-[#C6D4CC] sm:text-lg">
