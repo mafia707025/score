@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyStoreItem, isGameCurrency } from './store';
+import { classifyStoreItem, isGameCurrency, isRetiredPhysicalItem } from './store';
 
 test('classifies FC Mobile coins by name', () => {
   assert.deepEqual(classifyStoreItem('1000 كوينز فيفا موبايل'), {
@@ -47,4 +47,12 @@ test('isGameCurrency is true only for game-currency kinds', () => {
   assert.equal(isGameCurrency('pool'), true);
   assert.equal(isGameCurrency('voucher'), false);
   assert.equal(isGameCurrency('badge'), false);
+});
+
+test('retired physical products are hidden from the digital store', () => {
+  assert.equal(isRetiredPhysicalItem('قفاز بلياردو'), true);
+  assert.equal(isRetiredPhysicalItem('طباشير بلياردو'), true);
+  assert.equal(isRetiredPhysicalItem('1000 كاش بلياردو موبايل'), false);
+  assert.equal(isRetiredPhysicalItem('شارة مميزة للبروفايل'), false);
+  assert.equal(isRetiredPhysicalItem(null), false);
 });

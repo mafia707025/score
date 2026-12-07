@@ -6,7 +6,7 @@ import { formatCoins } from '../utils/coins';
 import { ORDER_STATUS_LABELS } from '../data/constants';
 import { formatArabicDateTime } from '../utils/championshipLogic';
 import { EightBallIcon, FcMobileIcon } from './GameIcons';
-import { classifyStoreItem, isGameCurrency, type DigitalKind } from '../utils/store';
+import { classifyStoreItem, isGameCurrency, isRetiredPhysicalItem, type DigitalKind } from '../utils/store';
 
 interface StoreSectionProps {
   items: StoreItem[];
@@ -38,6 +38,9 @@ export function StoreSection({ items, loading, loggedIn, gameHandle, onSignIn, o
   const [orders, setOrders] = useState<StoreOrder[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [ordersOpen, setOrdersOpen] = useState(false);
+
+  // القفاز والطباشير اتشالوا بأمر المالك، بس الصفوف لسه في الجدول — بنخفيها هنا.
+  const visibleItems = items.filter((item) => !isRetiredPhysicalItem(item.name));
 
   const handleBuy = async (item: StoreItem) => {
     if (!loggedIn) {
@@ -109,14 +112,14 @@ export function StoreSection({ items, loading, loggedIn, gameHandle, onSignIn, o
               <div key={i} className="card h-44 animate-pulse" />
             ))}
           </div>
-        ) : items.length === 0 ? (
+        ) : visibleItems.length === 0 ? (
           <div className="card mt-6 px-6 py-12 text-center">
             <p className="font-display text-lg font-extrabold text-ink">المتجر لسه فاضي</p>
             <p className="mt-2 text-sm text-muted">أول ما تنزل منتجات جديدة هتظهر هنا.</p>
           </div>
         ) : (
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {items.map((item) => {
+            {visibleItems.map((item) => {
               const outOfStock = item.stock === 0;
               const confirming = confirmId === item.id;
               const digital = classifyStoreItem(item.name);
