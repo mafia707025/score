@@ -40,7 +40,9 @@ html:not(.dark) {
   --color-gold: #f5b041;
   --color-gold-hover: #e5a032;
   --color-gold-ink: #0f172a;
-  --color-gold-dark: #a86f0c;
+  /* دهبي غامق للفاتح — تباينه 5.5:1 على الخلفية (المطلوب 4.5:1).
+     كان #a86f0c بتباين ~4:1 بس، فالنصوص الصغيرة زي "رصيدي" كانت باهتة. */
+  --color-gold-dark: #8a5c08;
   --color-danger: #d64545;
   --color-danger-bg: #fdeeee;
   --color-success: #1f8a5b;
@@ -323,23 +325,25 @@ html:not(.dark) .card-hover:hover {
 
 /* تظليل على طرفي شريط التنقل العلوي — يبيّن إن فيه أقسام تانية بالتمرير.
    inset-inline-start/end عشان يشتغل صح في RTL (البداية يمين) والفاتح/الداكن
-   عن طريق var(--color-surface). */
+   عن طريق var(--color-surface). التظليل عريض (40px) وبشريط مصمت في الأول
+   عشان يبان بوضوح على الشاشات الضيقة (320/390px) — النسخة الـ 28px
+   كانت خفيفة ومحدش كان بيلاحظها. */
 .nav-fade {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 28px;
+  width: 40px;
   pointer-events: none;
 }
 
 .nav-fade-start {
   inset-inline-start: 0;
-  background: linear-gradient(to left, var(--color-surface) 0%, transparent 100%);
+  background: linear-gradient(to left, var(--color-surface) 0%, var(--color-surface) 45%, transparent 100%);
 }
 
 .nav-fade-end {
   inset-inline-end: 0;
-  background: linear-gradient(to right, var(--color-surface) 0%, transparent 100%);
+  background: linear-gradient(to right, var(--color-surface) 0%, var(--color-surface) 45%, transparent 100%);
 }
 
 /* شارة ذهبية صغيرة */
