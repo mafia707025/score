@@ -1,10 +1,9 @@
-import { useEffect, useRef } from 'react';
-import { LogOut, Moon, Sun, User, Wallet } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, LogOut, Moon, Sun, User } from 'lucide-react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import type { AppNotification, MyProfile } from '../lib/playerApi';
-import { ROUTES, routeHref, type RouteId } from '../lib/routes';
+import { MORE_NAV_IDS, PRIMARY_NAV_IDS, ROUTES, routeHref, routeLabel, type RouteId } from '../lib/routes';
 import type { ThemeMode } from '../lib/theme';
-import { formatCoins } from '../utils/coins';
 import { NotificationsBell } from './NotificationsBell';
 import { MuRexLogo } from './MuRexLogo';
 
@@ -35,39 +34,106 @@ export function HeaderBar({
   onSignIn,
   onSignOut,
 }: HeaderBarProps) {
-  const balance = profile?.balance ?? null;
   const shortName = profile?.fullName ?? (user?.email ? user.email.split('@')[0] : '');
   const activeLinkRef = useRef<HTMLAnchorElement | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement | null>(null);
+  const moreActive = MORE_NAV_IDS.includes(activeRoute);
 
   // مرّر شريط التنقل عشان الصفحة النشطة تبقى باينة في النص على الموبايل
   useEffect(() => {
     activeLinkRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   }, [activeRoute]);
 
+  // اقفل قائمة "المزيد" عند تغيير الصفحة أو الضغط برّه
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [activeRoute]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (moreRef.current && !moreRef.current.contains(event.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMoreOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [moreOpen]);
+
+  const desktopLinkClass = (isActive: boolean) =>
+    isActive
+      ? 'inline-flex min-h-[44px] items-center rounded-full bg-gold px-3 text-sm font-extrabold text-gold-ink shadow-[0_2px_8px_rgba(99,91,255,0.35)] transition-all hover:-translate-y-px'
+      : 'inline-flex min-h-[44px] items-center rounded-full bg-surface-2/70 px-3 text-sm font-bold text-muted transition-all hover:-translate-y-px hover:bg-surface-2 hover:text-ink';
+
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-surface/95 backdrop-blur-md">
       {/* الصف الأول: الشعار + الإجراءات — 48px: الأزرار 44px زي ما المفروض للمس، والبار كله لسه 94px */}
       <div className="mx-auto flex h-12 max-w-5xl items-center justify-between gap-1.5 px-3 sm:px-6 lg:h-14">
-        <a href="#/tournaments" className="flex min-w-0 shrink-0 items-center" aria-label="MuRex">
+        <a href="#/home" className="flex min-w-0 shrink-0 items-center" aria-label="MuRex — الرئيسية">
           <MuRexLogo compact />
         </a>
 
         <nav aria-label="التنقل الرئيسي" className="hidden items-center gap-1 lg:flex">
-          {ROUTES.map((link) => (
+          {PRIMARY_NAV_IDS.map((id) => (
             <a
-              key={link.id}
-              href={routeHref(link.id)}
-              aria-current={link.id === activeRoute ? 'page' : undefined}
-              onClick={() => onNavigate(link.id)}
-              className={
-                link.id === activeRoute
-                  ? 'inline-flex min-h-[44px] items-center rounded-full bg-gold px-3 text-sm font-extrabold text-gold-ink shadow-[0_2px_8px_rgba(245,176,65,0.35)] transition-all hover:-translate-y-px'
-                  : 'inline-flex min-h-[44px] items-center rounded-full bg-surface-2/70 px-3 text-sm font-bold text-muted transition-all hover:-translate-y-px hover:bg-surface-2 hover:text-ink'
-              }
+              key={id}
+              href={routeHref(id)}
+              aria-current={id === activeRoute ? 'page' : undefined}
+              onClick={() => onNavigate(id)}
+              className={desktopLinkClass(id === activeRoute)}
             >
-              {link.label}
+              {routeLabel(id)}
             </a>
           ))}
+
+          {/* "المزيد" — باقي الأقسام في قائمة منسدلة عشان الشريط ميزدحمش */}
+          <div ref={moreRef} className="relative">
+            <button
+              type="button"
+              aria-haspopup="true"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen((open) => !open)}
+              className={`${desktopLinkClass(moreActive)} gap-1`}
+            >
+              المزيد
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${moreOpen ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+            {moreOpen && (
+              <div
+                role="menu"
+                aria-label="أقسام إضافية"
+                className="card absolute start-0 top-[calc(100%+8px)] z-50 min-w-[180px] p-1.5"
+              >
+                {MORE_NAV_IDS.map((id) => (
+                  <a
+                    key={id}
+                    role="menuitem"
+                    href={routeHref(id)}
+                    aria-current={id === activeRoute ? 'page' : undefined}
+                    onClick={() => onNavigate(id)}
+                    className={`flex min-h-[44px] items-center rounded-xl px-3 text-sm font-bold transition-colors ${
+                      id === activeRoute
+                        ? 'bg-gold/15 text-gold-dark'
+                        : 'text-ink hover:bg-surface-2'
+                    }`}
+                  >
+                    {routeLabel(id)}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
         </nav>
 
         <div className="flex shrink-0 items-center gap-1">
@@ -88,15 +154,6 @@ export function HeaderBar({
                 loading={notificationsLoading}
                 onRefresh={onRefreshNotifications}
               />
-              <button
-                type="button"
-                onClick={() => onNavigate('balance')}
-                className="inline-flex min-h-[44px] max-w-[96px] items-center gap-1 rounded-full bg-gold/15 px-2 text-xs font-extrabold text-gold-dark tabular-nums transition-all hover:-translate-y-px hover:bg-gold/25"
-                aria-label={balance === null ? 'رصيدي' : `رصيدي: ${formatCoins(balance)}`}
-              >
-                <Wallet className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">{balance === null ? '—' : Math.trunc(balance).toLocaleString('en-US')}</span>
-              </button>
               <button
                 type="button"
                 onClick={() => onNavigate('profile')}
@@ -125,7 +182,7 @@ export function HeaderBar({
       </div>
 
       {/* شريط تنقل علوي نحيف (44px) — segmented control حقيقي: كل الأقسام شكلها أزرار،
-          والنشطة دهبية، مع تظليل على الطرفين يبيّن إن فيه أقسام تانية بالتمرير.
+          والنشطة بنفسجية، مع تظليل على الطرفين يبيّن إن فيه أقسام تانية بالتمرير.
           الأزرار 44px للمس (py-0 عشان البار كله يفضل 94px) */}
       <nav aria-label="أقسام الموقع" className="border-t border-hairline/60 lg:hidden">
         <div className="relative mx-auto max-w-5xl">
@@ -141,7 +198,7 @@ export function HeaderBar({
                   onClick={() => onNavigate(link.id)}
                   className={`flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full px-3 text-xs font-extrabold transition-all active:scale-95 ${
                     isActive
-                      ? 'bg-gold text-gold-ink shadow-[0_2px_10px_rgba(245,176,65,0.4)]'
+                      ? 'bg-gold text-gold-ink shadow-[0_2px_10px_rgba(99,91,255,0.4)]'
                       : 'bg-surface-2/70 text-muted hover:bg-surface-2 hover:text-ink'
                   }`}
                 >

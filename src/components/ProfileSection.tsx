@@ -41,10 +41,10 @@ export function ProfileSection({
             <p className="text-sm font-bold text-ink">سجّل دخول عشان تشوف بروفايلك وبياناتك.</p>
             <button
               type="button"
-              onClick={() => onNavigate('tournaments')}
+              onClick={() => onNavigate('home')}
               className="btn-ghost mt-4 px-4 text-sm"
             >
-              شوف البطولات
+              ارجع للرئيسية
             </button>
           </div>
         </div>
@@ -133,13 +133,9 @@ export function ProfileSection({
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('balance')}
-              className="btn-gold mt-5 min-h-[44px] w-full text-sm"
-            >
-              شوف رصيدك واشحن أو اسحب
-            </button>
+            <p className="mt-3 text-xs font-bold text-muted">
+              رصيدك القديم من نظام البطولات — متجمد زي ما هو.
+            </p>
 
             <div className="mt-5 border-t border-hairline pt-4">
               <p className="text-sm font-extrabold text-ink">آخر حركات رصيدك</p>
@@ -176,9 +172,9 @@ export function ProfileSection({
             <p className="mt-2 text-sm font-bold text-muted">بنجيب بطولاتك...</p>
           ) : tournaments.length === 0 ? (
             <div className="mt-2">
-              <p className="text-sm font-bold text-muted">مفيش بطولات لسه — احجز أول بطولة من قسم البطولات.</p>
-              <button type="button" onClick={() => onNavigate('tournaments')} className="btn-gold mt-3 px-4 text-sm">
-                شوف البطولات
+              <p className="text-sm font-bold text-muted">مفيش بطولات قديمة مسجلة — شوف التحديات البرمجية الجديدة.</p>
+              <button type="button" onClick={() => onNavigate('challenges')} className="btn-gold mt-3 px-4 text-sm">
+                شوف التحديات
               </button>
             </div>
           ) : (

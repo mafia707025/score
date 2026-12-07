@@ -26,9 +26,14 @@ export function Footer() {
           </nav>
         </div>
 
+        <p className="mt-5 max-w-xl text-sm leading-relaxed font-bold text-muted">
+          عن MuRex — مجتمع للمطورين والمصممين وأصحاب الأفكار: شارك أفكارك، لاقي شركاء،
+          ابنِ مشاريع مع فرق، ونافس في تحديات برمجية. ابنِ معًا. انمُ معًا.
+        </p>
+
         <p className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-muted">
           <Wifi className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-          بطولات أونلاين — فيفا موبايل وبلياردو موبايل، العب من موبايلك من أي مكان.
+          Build Together. Grow Together.
         </p>
 
         <p className="mt-4 flex justify-start border-t border-hairline pt-4 sm:justify-center">
