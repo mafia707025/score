@@ -63,6 +63,39 @@ export interface CashoutRequest {
   createdAtISO: string | null;
 }
 
+export type ExchangeMethod = 'vodafone_cash' | 'instant' | 'paypal';
+
+export interface ExchangeRequest {
+  id: string;
+  coins: number | null;
+  method: ExchangeMethod | string | null;
+  /** رقم فودافون كاش أو إيميل باي بال حسب الطريقة */
+  target: string | null;
+  payoutAmount: number | null;
+  payoutCurrency: string | null;
+  status: string | null;
+  createdAtISO: string | null;
+}
+
+export interface TopupPackage {
+  id: string;
+  game: string | null;
+  title: string | null;
+  inGameAmount: string | null;
+  priceCoins: number;
+}
+
+export interface TopupOrder {
+  id: string;
+  game: string | null;
+  title: string | null;
+  inGameAmount: string | null;
+  priceCoins: number | null;
+  gameId: string | null;
+  status: string | null;
+  createdAtISO: string | null;
+}
+
 export class BookingNotReadyError extends Error {
   constructor() {
     super('الحجز أونلاين مش متاح دلوقتي — حاول تاني.');
@@ -163,6 +196,11 @@ export function isValidCashNumber(input: string): boolean {
   return /^01[0125]\d{8}$/.test(cleaned);
 }
 
+export function isValidPaypalEmail(input: string): boolean {
+  const cleaned = normalizeDigits(input).trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleaned);
+}
+
 /**
  * حفظ بيانات اللاعب في البروفايل.
  * الأعمدة المسموحة للمستخدم: full_name و phone و game_handle بس —
@@ -206,6 +244,8 @@ const TX_TYPE_LABELS: Record<string, { label: string; direction: BalanceTransact
   refund: { label: 'استرجاع رصيد', direction: 'in' },
   store_purchase: { label: 'شراء من المتجر', direction: 'out' },
   cashout: { label: 'سحب فلوس', direction: 'out' },
+  exchange: { label: 'تبديل عملات', direction: 'out' },
+  topup_purchase: { label: 'شحن لعبة', direction: 'out' },
 };
 
 /** سجل الشحن والخصم من my_transactions(). */
@@ -380,6 +420,123 @@ export async function fetchMyCashouts(): Promise<CashoutRequest[]> {
     coins: firstNumber(row, ['coins']),
     egpAmount: firstNumber(row, ['egp_amount']),
     cashNumber: firstString(row, ['cash_number']),
+    status: firstString(row, ['status']),
+    createdAtISO: firstString(row, ['created_at']),
+  }));
+}
+
+/**
+ * طلب تبديل عملات (فودافون كاش / سحب فوري / باي بال).
+ * الخصم بيحصل لما الإدارة توافق — زي طلب السحب بالظبط.
+ */
+export async function requestExchange(
+  coins: number,
+  method: ExchangeMethod,
+  target: string,
+): Promise<{ requestId: string | null; payoutAmount: number | null; payoutCurrency: string | null }> {
+  const { data, error } = await supabase.rpc('request_exchange', {
+    p_coins: coins,
+    p_method: method,
+    p_target: target.trim(),
+  });
+  if (error) {
+    const message = error.message ?? '';
+    if (
+      message.includes('الحد الأدنى') ||
+      message.includes('فودافون كاش') ||
+      message.includes('باي بال') ||
+      message.includes('عدد عملات') ||
+      message.includes('البيانات')
+    ) {
+      throw new Error(message);
+    }
+    if (message.includes('رصيد')) throw new InsufficientBalanceError();
+    throw new Error('الطلب مشتمش، حاول تاني.');
+  }
+  const row = asRow(data) ?? {};
+  return {
+    requestId: firstString(row, ['id']),
+    payoutAmount: firstNumber(row, ['payout_amount']),
+    payoutCurrency: firstString(row, ['payout_currency']),
+  };
+}
+
+/** طلبات التبديل بتاعة اللاعب (سحب فودافون / فوري / باي بال). */
+export async function fetchMyExchanges(): Promise<ExchangeRequest[]> {
+  const { data, error } = await supabase.rpc('my_exchanges', { p_limit: 20 });
+  if (error || !data) return [];
+  const rows: Row[] = Array.isArray(data) ? (data as Row[]) : [];
+  return rows.map((row, index) => {
+    const method = firstString(row, ['method']);
+    const target =
+      method === 'paypal'
+        ? firstString(row, ['details'])
+        : firstString(row, ['cash_number']);
+    return {
+      id: firstString(row, ['id']) ?? `x-${index}`,
+      coins: firstNumber(row, ['coins']),
+      method,
+      target,
+      payoutAmount: firstNumber(row, ['payout_amount']),
+      payoutCurrency: firstString(row, ['payout_currency']),
+      status: firstString(row, ['status']),
+      createdAtISO: firstString(row, ['created_at']),
+    };
+  });
+}
+
+/** باقات شحن الألعاب المفعّلة (قراءة عامة). */
+export async function fetchTopupPackages(): Promise<TopupPackage[]> {
+  const { data, error } = await supabase
+    .from('topup_packages')
+    .select('id, game, title, in_game_amount, price_coins')
+    .eq('is_active', true)
+    .order('created_at', { ascending: true });
+  if (error || !data) return [];
+  return (data as Row[]).map((row) => ({
+    id: firstString(row, ['id']) ?? '',
+    game: firstString(row, ['game']),
+    title: firstString(row, ['title']),
+    inGameAmount: firstString(row, ['in_game_amount']),
+    priceCoins: firstNumber(row, ['price_coins']) ?? 0,
+  }));
+}
+
+/**
+ * شراء باقة شحن لعبة بالعملات — الخصم بيحصل على طول،
+ * والطلب بيفضل "مستني" لحد ما الإدارة تشحنها لك في اللعبة.
+ */
+export async function buyTopupPackage(
+  packageId: string,
+  gameId: string,
+): Promise<{ orderId: string | null }> {
+  const { data, error } = await supabase.rpc('buy_topup_package', {
+    p_package_id: packageId,
+    p_game_id: gameId.trim(),
+  });
+  if (error) {
+    const message = error.message ?? '';
+    if (message.includes('رصيد')) throw new InsufficientBalanceError();
+    if (message.includes('ID بتاعك')) throw new Error(message);
+    if (message.includes('package')) throw new Error('الباقة دي مش متاحة دلوقتي.');
+    throw new Error('الشراء مشتمش، حاول تاني.');
+  }
+  const row = asRow(data) ?? {};
+  return { orderId: firstString(row, ['id']) };
+}
+
+/** طلبات شحن الألعاب بتاعة اللاعب. */
+export async function fetchMyTopupOrders(): Promise<TopupOrder[]> {
+  const { data, error } = await supabase.rpc('my_topup_orders', { p_limit: 20 });
+  if (error || !data) return [];
+  const rows: Row[] = Array.isArray(data) ? (data as Row[]) : [];
+  return rows.map((row, index) => ({
+    id: firstString(row, ['id']) ?? `t-${index}`,
+    game: firstString(row, ['game']),
+    title: firstString(row, ['title']),
+    inGameAmount: firstString(row, ['in_game_amount']),
+    priceCoins: firstNumber(row, ['price_coins']),
+    gameId: firstString(row, ['game_id']),
     status: firstString(row, ['status']),
     createdAtISO: firstString(row, ['created_at']),
   }));
