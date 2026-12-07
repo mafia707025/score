@@ -375,7 +375,7 @@ export function RegistrationSection({
             <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#13161B]">
               <div className="aspect-[4/3] w-full overflow-hidden bg-[#123C29]">
                 {!chalkImgError ? (
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={BILLIARDS_IMAGES.chalkCue}
                     alt="طباشير البلياردو وطرف عصا اللعب على طاولة البلياردو الخضراء"
                     referrerPolicy="no-referrer"

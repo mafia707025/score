@@ -60,7 +60,7 @@ export function UpcomingTournamentsSection({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => onChangeFilter(opt.id)}
-                  className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-extrabold whitespace-nowrap shrink-0 transition-colors ${
+                  className={`min-h-[44px] rounded-lg px-3.5 py-1.5 text-xs font-extrabold whitespace-nowrap shrink-0 transition-colors ${
                     isActive
                       ? 'bg-[#123C29] text-white'
                       : 'text-[#3C4654] hover:bg-white/70 hover:text-[#0B0D10]'

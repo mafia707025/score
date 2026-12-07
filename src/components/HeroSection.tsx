@@ -71,7 +71,7 @@ export function HeroSection({
             <button
               type="button"
               onClick={onRetry}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-[2px] bg-[#F5B041] px-4 py-2 text-xs font-extrabold text-[#0B0D10]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[2px] bg-[#F5B041] px-4 py-2 text-xs font-extrabold text-[#0B0D10]"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>حاول تاني</span>

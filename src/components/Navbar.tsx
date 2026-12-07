@@ -216,7 +216,7 @@ export function Navbar({ tournaments, onNavigateSection, theme, onToggleTheme }:
                     <button
                       type="button"
                       onClick={() => handleLinkClick('upcoming-tournaments')}
-                      className="mt-1 flex min-h-[40px] w-full items-center justify-center rounded-[2px] bg-[#F5B041] px-4 py-2 text-xs font-extrabold text-[#0B0D10] transition-colors hover:bg-[#E5A032]"
+                      className="mt-1 flex min-h-[44px] w-full items-center justify-center rounded-[2px] bg-[#F5B041] px-4 py-2 text-xs font-extrabold text-[#0B0D10] transition-colors hover:bg-[#E5A032]"
                     >
                       عرض البطولات القادمة
                     </button>

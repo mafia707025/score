@@ -46,7 +46,7 @@ function ChampionAvatar({
 
   if (photoUrl && !imgError) {
     return (
-      <img
+      <img loading="lazy" decoding="async"
         src={photoUrl}
         alt={`صورة البطل ${name}`}
         referrerPolicy="no-referrer"
@@ -90,7 +90,7 @@ export function HallOfFameSection({ champions, loading }: HallOfFameSectionProps
 
           <div className="aspect-[16/8] w-full overflow-hidden border-t border-white/10 bg-[#123C29] lg:col-span-6 lg:aspect-auto lg:min-h-[200px] lg:border-t-0 lg:border-r">
             {!tableImgError ? (
-              <img
+              <img loading="lazy" decoding="async"
                 src={BILLIARDS_IMAGES.breakTable}
                 alt="طاولة بلياردو احترافية مرصوصة الكرات تحت إضاءة الصالة"
                 referrerPolicy="no-referrer"
@@ -194,7 +194,7 @@ export function HallOfFameSection({ champions, loading }: HallOfFameSectionProps
                         #{index + 4}
                       </span>
                       {champ.photoUrl && (
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={champ.photoUrl}
                           alt={`صورة ${champ.name}`}
                           referrerPolicy="no-referrer"
