@@ -56,7 +56,7 @@ export function ProfileModal({ open, user, profile, onClose, onSaved }: ProfileM
 
     setSaving(true);
     try {
-      await saveMyProfile(user.id, { fullName: cleanName, phone, email: user.email ?? '' });
+      await saveMyProfile(user.id, { fullName: cleanName, phone });
       onSaved();
       onClose();
     } catch (err) {

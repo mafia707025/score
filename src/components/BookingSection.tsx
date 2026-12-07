@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Clock, Loader2, LogIn, UserRound, Wallet } from 'lucide-react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import { BALANCE_BOOKING_ENABLED, WHATSAPP_DIRECT_URL } from '../data/constants';
@@ -9,6 +9,9 @@ import {
   type BookingResult,
   type MyProfile,
 } from '../lib/playerApi';
+
+/** أقصى محاولة حجز كل 15 ثانية — حماية بسيطة من تكرار الضغط */
+const ATTEMPT_COOLDOWN_MS = 15000;
 
 interface BookingSectionProps {
   tournaments: TournamentItem[];
@@ -48,6 +51,17 @@ export function BookingSection({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState<{ newBalance: number | null; tournament: string } | null>(null);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [now, setNow] = useState(Date.now());
+  const lastAttemptRef = useRef(0);
+
+  useEffect(() => {
+    if (cooldownUntil <= Date.now()) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 500);
+    return () => window.clearInterval(timer);
+  }, [cooldownUntil]);
+
+  const cooldownLeft = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
 
   useEffect(() => {
     setTeamName((prev) => prev || profile?.fullName || '');
@@ -66,6 +80,13 @@ export function BookingSection({
 
   const handleBook = async () => {
     if (!current) return;
+    const nowMs = Date.now();
+    if (nowMs - lastAttemptRef.current < ATTEMPT_COOLDOWN_MS) {
+      setError('استنى شوية قبل ما تحاول تاني.');
+      setCooldownUntil(lastAttemptRef.current + ATTEMPT_COOLDOWN_MS);
+      setNow(nowMs);
+      return;
+    }
     if (!loggedIn) {
       onSignIn();
       return;
@@ -77,12 +98,15 @@ export function BookingSection({
     setSubmitting(true);
     setError('');
     setDone(null);
+    lastAttemptRef.current = Date.now();
     try {
       const result = await registerWithBalance(current.id, teamName.trim() || profile?.fullName || '');
       setDone({ newBalance: result.newBalance, tournament: current.title });
       onBooked(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'الحجز مشتمش، حاول تاني.');
+      setCooldownUntil(lastAttemptRef.current + ATTEMPT_COOLDOWN_MS);
+      setNow(Date.now());
     } finally {
       setSubmitting(false);
     }
@@ -242,7 +266,7 @@ export function BookingSection({
                 <button
                   type="button"
                   onClick={() => void handleBook()}
-                  disabled={submitting || !canAfford}
+                  disabled={submitting || !canAfford || cooldownLeft > 0}
                   className="btn-gold w-full text-sm sm:w-auto"
                 >
                   {submitting ? (
@@ -250,6 +274,8 @@ export function BookingSection({
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                       بنحجز...
                     </>
+                  ) : cooldownLeft > 0 ? (
+                    `استنى ${cooldownLeft} ثانية`
                   ) : (
                     `احجز واخصم ${fee} جنيه`
                   )}

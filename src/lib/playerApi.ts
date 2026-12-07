@@ -116,15 +116,18 @@ export function isValidPhone(input: string): boolean {
   return /^(01[0125]\d{8}|201[0125]\d{8}|\d{10,15})$/.test(cleaned);
 }
 
-/** حفظ اسم ورقم اللاعب في البروفايل (الرصيد مش بيتلمس من المتصفح). */
+/**
+ * حفظ اسم ورقم اللاعب في البروفايل.
+ * الأعمدة المسموحة للمستخدم: full_name و phone بس — الإيميل بييجي من جوجل
+ * وrole/is_active ملك الإدارة، فأي محاولة لكتابتهم بترجع permission denied.
+ */
 export async function saveMyProfile(
   userId: string,
-  input: { fullName: string; phone: string; email: string },
+  input: { fullName: string; phone: string },
 ): Promise<void> {
   const payload = {
     full_name: input.fullName.trim(),
     phone: cleanPhone(input.phone),
-    email: input.email.trim().toLowerCase(),
   };
 
   const { data, error } = await supabase
@@ -138,9 +141,10 @@ export async function saveMyProfile(
   }
   if (data && data.length > 0) return;
 
+  // مفيش صف لسه (لو التريجر مش شغال) — نعمل الصف بالأعمدة المسموحة بس
   const { error: insertError } = await supabase
     .from('user_profiles')
-    .insert({ id: userId, ...payload, role: 'player', is_active: true });
+    .insert({ id: userId, ...payload });
 
   if (insertError) {
     throw new Error('مش قادرين نحفظ بياناتك دلوقتي، حاول تاني.');
