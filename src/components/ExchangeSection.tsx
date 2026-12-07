@@ -93,6 +93,12 @@ export function ExchangeSection({
 
   const balance = profile?.balance ?? 0;
   const coinsNum = Number(coins) || 0;
+  // طلبات التبديل/السحب اللي لسه مستنية — عملاتها محجوزة لحد ما الإدارة
+  // تخلّصها، فالسيرفر بيرفض أي طلب جديد يتخطى الرصيد المتاح فعلًا.
+  const pendingExchangeCoins = exchanges
+    .filter((x) => x.status === 'pending')
+    .reduce((sum, x) => sum + (x.coins ?? 0), 0);
+  const availableExchangeCoins = Math.max(0, balance - pendingExchangeCoins);
 
   const isTopup = method === 'topup';
   const minCoins = method === 'paypal' ? PAYPAL_MIN_COINS : CASHOUT_MIN_COINS;
@@ -336,6 +342,13 @@ export function ExchangeSection({
                       {method === 'paypal'
                         ? 'اكتب إيميل باي بال صحيح.'
                         : 'اكتب رقم فودافون كاش صحيح (11 رقم وبيبدأ بـ 01).'}
+                    </p>
+                  )}
+                  {pendingExchangeCoins > 0 && (
+                    <p className="rounded-xl bg-gold/10 px-4 py-3 text-xs font-bold leading-relaxed text-gold-dark">
+                      عندك طلبات تبديل مستنية بمجموع {formatCoins(pendingExchangeCoins)} — المتاح
+                      للتبديل دلوقتي {formatCoins(availableExchangeCoins)}، والطلب الجديد لازم
+                      يكون في حدوده.
                     </p>
                   )}
 

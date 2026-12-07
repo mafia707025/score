@@ -34,18 +34,30 @@ export function BalanceSection({
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [selectedPkg, setSelectedPkg] = useState<number | null>(null);
+  const [rechargeMessage, setRechargeMessage] = useState<string | null>(null);
 
   const balance = profile?.balance ?? 0;
-  // الرصيد المجهول بيتعرض «—» مش 0 — القاعدة المشتركة في lib/balanceGuard
-  const balanceKnown = profile?.balance != null;
   const coinsNum = Number(coins) || 0;
   const egp = cashoutEgp(coinsNum);
   const cashNumberValid = isValidCashNumber(cashNumber);
   const amountValid = Number.isInteger(coinsNum) && coinsNum >= CASHOUT_MIN_COINS && coinsNum <= balance;
+  // طلبات السحب اللي لسه مستنية — عملاتها محجوزة لحد ما الإدارة تخلّصها،
+  // فالسيرفر بيرفض أي طلب جديد يتخطى الرصيد المتاح فعلًا.
+  const pendingCashoutCoins = cashouts
+    .filter((c) => c.status === 'pending')
+    .reduce((sum, c) => sum + (c.coins ?? 0), 0);
+  const availableCashoutCoins = Math.max(0, balance - pendingCashoutCoins);
 
   /** دوسة على باقة: أنيميشن على الكارت الأول، وبعدها بيفتح واتساب للدفع. */
   const handlePackageClick = (pkg: RechargePackage) => {
     if (selectedPkg !== null) return;
+    // من غير كود مفيش واتساب: الإدارة مش هتعرف مين اللي دفع — اللاعب
+    // يكمّل بياناته الأول عشان يطلع له كود، والـ uuid الداخلي ممنوع يتبعت.
+    if (!profile?.code) {
+      setRechargeMessage('معندكش كود حساب لسه — كمّل بياناتك من صفحة بروفايلي الأول، وبعدها دوس على الباقة تاني.');
+      return;
+    }
+    setRechargeMessage(null);
     setSelectedPkg(pkg.coins);
     const url = rechargeWhatsappUrl(
       buildRechargeMessage(pkg.coins, pkg.bonus, profile?.code ?? null),
@@ -94,14 +106,16 @@ export function BalanceSection({
               <div>
                 <p className="text-xs font-bold text-muted">رصيدك الحالي</p>
                 <p className="font-brand text-3xl font-extrabold tabular-nums text-ink">
-                  {balanceKnown ? formatCoins(balance) : '—'}
+                  {formatCoins(balance)}
                 </p>
               </div>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-muted">
               كل حاجة في الموقع بالعملات: اشتراك البطولات، جوائز البطولات،
               والشراء من المتجر. دوس على باقة من اللي تحت عشان تكمل الدفع على واتساب —
-              أو ابعت للمشرف كود حسابك ({profile?.code ?? '—'}) وقيمة الشحن.
+              {profile?.code
+                ? `أو ابعت للمشرف كود حسابك (${profile.code}) وقيمة الشحن.`
+                : 'أو كمّل بياناتك من صفحة بروفايلي عشان يطلع لك كود حسابك.'}
             </p>
             <p className="mt-2 text-sm font-bold text-muted">
               1 عملة = 1 جنيه وقت الشراء.
@@ -155,6 +169,11 @@ export function BalanceSection({
                 دوس على الباقة عشان تكمل الدفع على واتساب — هتدفع فودافون كاش في الشات،
                 والإدارة بتشحن رصيدك بعد ما تتأكد من الدفع.
               </p>
+              {rechargeMessage && (
+                <p role="status" className="mt-2.5 rounded-xl bg-danger-bg px-3 py-2 text-xs font-bold text-danger">
+                  {rechargeMessage}
+                </p>
+              )}
             </div>
           </div>
 
@@ -213,6 +232,13 @@ export function BalanceSection({
               {cashNumber && !cashNumberValid && (
                 <p className="text-xs font-bold text-danger">
                   اكتب رقم فودافون كاش صحيح (11 رقم وبيبدأ بـ 01).
+                </p>
+              )}
+              {pendingCashoutCoins > 0 && (
+                <p className="rounded-xl bg-gold/10 px-4 py-3 text-xs font-bold leading-relaxed text-gold-dark">
+                  عندك طلبات سحب مستنية بمجموع {formatCoins(pendingCashoutCoins)} — المتاح
+                  للسحب دلوقتي {formatCoins(availableCashoutCoins)}، والطلب الجديد لازم
+                  يكون في حدوده.
                 </p>
               )}
 
