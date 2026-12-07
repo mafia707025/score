@@ -67,6 +67,15 @@ test('recharge WhatsApp message uses the real package and user code', () => {
   assert.ok(url.includes(encodeURIComponent('باقة 250 عملة')));
 });
 
+// من غير كود مفيش أي بديل في الرسالة — رقم الحساب الداخلي (uuid) ممنوع
+// يظهر أو يتبعت، والرسالة بتتبعت من غير كود خالص لحد ما اللاعب يكمّل بياناته.
+test('recharge message with no code never includes an account id', () => {
+  const msg = buildRechargeMessage(100, 0, null);
+  assert.ok(!msg.includes('كودي'));
+  assert.ok(!/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(msg));
+  assert.equal(msg, 'عايز أشحن باقة 100 عملة — 100 جنيه');
+});
+
 test('recharge packages match the owner spec', () => {
   assert.deepEqual(RECHARGE_PACKAGES, [
     { coins: 100, bonus: 0, total: 100 },
