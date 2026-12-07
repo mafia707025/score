@@ -116,7 +116,7 @@ export function RegistrationSection({
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Right Column (7 cols): Quick Registration Form + Vodafone Cash */}
-          <div className="rounded-2xl border border-white/10 bg-[#13161B] p-6 sm:p-8 lg:col-span-7">
+          <div className="rounded-[20px] border border-white/10 bg-[#11161E] p-6 sm:p-8 lg:col-span-7">
             <div className="border-b border-white/10 pb-5">
               <p className="text-xs font-extrabold tracking-wide text-[#F5B041]">التسجيل في البطولة</p>
               <h2 className="font-display mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">
@@ -372,7 +372,7 @@ export function RegistrationSection({
 
           {/* Left Column (5 cols): Rules & Billiards Visual */}
           <div id="rules" className="space-y-6 lg:col-span-5">
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#13161B]">
+            <div className="overflow-hidden rounded-[20px] border border-white/10 bg-[#11161E]">
               <div className="aspect-[4/3] w-full overflow-hidden bg-[#171F29]">
                 {!chalkImgError ? (
                   <img loading="lazy" decoding="async"

@@ -84,7 +84,7 @@ export function PlayersListSection({ players, loading }: PlayersListSectionProps
         ) : players.length === 0 ? (
           <div
             data-testid="players-empty"
-            className="mt-8 rounded-2xl border border-white/10 bg-[#13161B] px-6 py-12 text-center"
+            className="mt-8 rounded-[20px] border border-white/10 bg-[#11161E] px-6 py-12 text-center"
           >
             <p className="font-display text-lg font-bold text-white">
               لسه مفيش لاعبين مسجلين دلوقتي
@@ -100,7 +100,7 @@ export function PlayersListSection({ players, loading }: PlayersListSectionProps
             </a>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-white/10 bg-[#13161B] px-6 py-10 text-center text-sm text-[#94A2B3]">
+          <div className="mt-6 rounded-[20px] border border-white/10 bg-[#11161E] px-6 py-10 text-center text-sm text-[#94A2B3]">
             مفيش لاعب بالاسم ده «{query}».
           </div>
         ) : (
@@ -113,7 +113,7 @@ export function PlayersListSection({ players, loading }: PlayersListSectionProps
               return (
                 <div
                   key={player.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#13161B] px-4 py-3.5"
+                  className="flex items-center justify-between gap-3 rounded-[14px] border border-white/10 bg-[#11161E] px-4 py-3.5"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="font-brand text-lg font-bold text-[#94A2B3] tabular-nums">
@@ -126,7 +126,7 @@ export function PlayersListSection({ players, loading }: PlayersListSectionProps
 
                   <span
                     className={`inline-flex shrink-0 items-center gap-1.5 text-xs font-bold whitespace-nowrap ${
-                      isConfirmed ? 'text-[#F5B041]' : 'text-[#F5B041]'
+                      isConfirmed ? 'text-[#F5B041]' : 'text-[#94A2B3]'
                     }`}
                   >
                     {isConfirmed ? (

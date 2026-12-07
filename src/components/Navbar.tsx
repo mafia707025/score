@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase';
 import type { Theme } from '../lib/theme';
 import { formatArabicDateTime } from '../utils/championshipLogic';
 import { AuthModal } from './AuthModal';
-import scoreLogoUrl from '../assets/images/score-logo.webp';
+import { ScoreShield } from './ScoreLogo';
 
 interface NavbarProps {
   tournaments: TournamentItem[];
@@ -99,13 +99,8 @@ export function Navbar({ tournaments, onNavigateSection }: NavbarProps) {
           aria-label="SCORE — الرئيسية"
           className="shrink-0 rounded-full focus-visible:rounded-full"
         >
-          <img
-            src={scoreLogoUrl}
-            alt="SCORE"
-            width={40}
-            height={40}
-            className="h-10 w-10 rounded-xl object-cover"
-          />
+          <ScoreShield className="h-9 sm:h-10" />
+          <span className="sr-only">SCORE</span>
         </a>
 
         <nav

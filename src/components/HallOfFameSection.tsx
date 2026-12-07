@@ -77,7 +77,7 @@ export function HallOfFameSection({ champions, loading }: HallOfFameSectionProps
       className="border-b border-white/10 bg-[#0E141B] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 items-stretch overflow-hidden rounded-2xl border border-white/10 bg-[#13161B] lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-stretch overflow-hidden rounded-[20px] border border-white/10 bg-[#11161E] lg:grid-cols-12">
           <div className="flex flex-col justify-center p-6 sm:p-8 lg:col-span-6">
             <p className="text-xs font-extrabold tracking-wide text-[#F5B041]">التصنيف والأبطال</p>
             <h2 className="font-display mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">
@@ -110,14 +110,14 @@ export function HallOfFameSection({ champions, loading }: HallOfFameSectionProps
             {[1, 2, 3].map((idx) => (
               <div
                 key={idx}
-                className="h-44 rounded-2xl border border-white/10 bg-[#13161B] p-6 animate-pulse"
+                className="h-44 rounded-[20px] border border-white/10 bg-[#11161E] p-6 animate-pulse"
               />
             ))}
           </div>
         ) : topThree.length === 0 ? (
           <div
             data-testid="hall-of-fame-empty"
-            className="mt-8 rounded-2xl border border-white/10 bg-[#13161B] px-6 py-12 text-center"
+            className="mt-8 rounded-[20px] border border-white/10 bg-[#11161E] px-6 py-12 text-center"
           >
             <p className="font-display text-lg font-bold text-white">
               لسه مفيش أبطال متسجلين في لوحة الشرف
@@ -127,7 +127,7 @@ export function HallOfFameSection({ champions, loading }: HallOfFameSectionProps
             </p>
             <a
               href="#upcoming-tournaments"
-              className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-xl border border-white/15 px-6 py-2.5 text-sm font-extrabold text-white transition-colors hover:border-white/35"
+              className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/15 px-6 py-2.5 text-sm font-extrabold text-white transition-colors hover:border-white/35"
             >
               شوف البطولات الجارية
             </a>
@@ -141,7 +141,7 @@ export function HallOfFameSection({ champions, loading }: HallOfFameSectionProps
                   <article
                     key={champ.id}
                     data-testid={`hall-of-fame-card-${idx + 1}`}
-                    className={`flex flex-col justify-between rounded-2xl border bg-[#13161B] p-6 ${style.borderClass}`}
+                    className={`flex flex-col justify-between rounded-[20px] border bg-[#11161E] p-6 ${style.borderClass}`}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-3">
@@ -189,7 +189,7 @@ export function HallOfFameSection({ champions, loading }: HallOfFameSectionProps
             </div>
 
             {others.length > 0 && (
-              <div className="mt-6 divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-[#13161B]">
+              <div className="mt-6 divide-y divide-white/10 overflow-hidden rounded-[20px] border border-white/10 bg-[#11161E]">
                 {others.map((champ, index) => (
                   <div
                     key={champ.id}

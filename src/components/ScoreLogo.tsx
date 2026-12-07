@@ -1,3 +1,5 @@
+import scoreShieldUrl from '../assets/images/score-shield.png';
+
 interface ScoreLogoProps {
   compact?: boolean;
 }
@@ -52,5 +54,20 @@ export function ScoreLogo({ compact = false }: ScoreLogoProps) {
         />
       </span>
     </span>
+  );
+}
+
+/**
+ * الشعار المعتمد (score-logo.webp) مقصوص على الدرع بس — من غير النص،
+ * عشان يقرأ على طول في الهيدر من غير مربع خلفية.
+ */
+export function ScoreShield({ className = 'h-10' }: { className?: string }) {
+  return (
+    <img
+      src={scoreShieldUrl}
+      alt=""
+      aria-hidden="true"
+      className={`w-auto shrink-0 select-none ${className}`}
+    />
   );
 }

@@ -1,4 +1,4 @@
-import scoreLogoUrl from '../assets/images/score-logo.webp';
+import { ScoreShield } from './ScoreLogo';
 
 interface FooterProps {
   onNavigateSection: (sectionId: string) => void;
@@ -9,13 +9,17 @@ export function Footer({ onNavigateSection }: FooterProps) {
     <footer className="bg-[#0E141B] py-10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-          <img
-            src={scoreLogoUrl}
-            alt="SCORE — بطولات الفيوم"
-            width={72}
-            height={72}
-            className="h-16 w-16 rounded-2xl object-cover"
-          />
+          <span className="inline-flex items-center gap-3">
+            <ScoreShield className="h-11" />
+            <span className="inline-flex flex-col items-start leading-none" dir="ltr">
+              <span className="font-brand text-[30px] font-extrabold italic tracking-[0.04em] text-white">
+                SCORE
+              </span>
+              <span className="mt-1 font-brand text-[11px] font-semibold tracking-[0.32em] text-[#F5B041]">
+                MUREX
+              </span>
+            </span>
+          </span>
 
           <div className="flex flex-wrap items-center gap-6 text-sm font-semibold text-[#94A2B3]">
             <a

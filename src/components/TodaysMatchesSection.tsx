@@ -49,14 +49,14 @@ export function TodaysMatchesSection({ matches, loading }: TodaysMatchesSectionP
             {[1, 2].map((i) => (
               <div
                 key={i}
-                className="h-32 rounded-2xl border border-white/10 bg-[#13161B] p-5 animate-pulse"
+                className="h-32 rounded-[20px] border border-white/10 bg-[#11161E] p-5 animate-pulse"
               />
             ))}
           </div>
         ) : todaysMatches.length === 0 ? (
           <div
             data-testid="today-matches-empty"
-            className="mt-8 rounded-2xl border border-white/10 bg-[#13161B] px-6 py-12 text-center"
+            className="mt-8 rounded-[20px] border border-white/10 bg-[#11161E] px-6 py-12 text-center"
           >
             <p className="font-display text-lg font-bold text-white">
               مفيش مباريات مجدولة النهاردة ({todayLabel})
@@ -71,7 +71,7 @@ export function TodaysMatchesSection({ matches, loading }: TodaysMatchesSectionP
               <article
                 key={match.id}
                 data-testid={`today-match-${match.id}`}
-                className="rounded-2xl border border-white/10 bg-[#13161B] p-5"
+                className="rounded-[20px] border border-white/10 bg-[#11161E] p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 text-xs font-bold">
                   <span className="text-[#F5B041]">{getRoundLabel(match.round)}</span>
