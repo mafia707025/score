@@ -657,3 +657,34 @@ main section h2 {
 .hero-dark {
   color: #FFFFFF;
 }
+
+/* علامة ذهبية قصيرة قبل عنوان كل قسم — إيقاع واحد في الصفحة كلها */
+main section p[class*="text-[#B87D14]"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+main section p[class*="text-[#B87D14]"]::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  border-radius: 9999px;
+  background-color: #F5B041;
+}
+
+/* رفع خفيف للكروت على الأجهزة اللي فيها ماوس */
+@media (hover: hover) {
+  main article,
+  main li > a {
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  main article:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 40px -28px rgba(15, 23, 42, 0.45);
+  }
+}

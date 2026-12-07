@@ -169,13 +169,13 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 overflow-hidden rounded-xl border border-white/10 bg-[#13161B] sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-6 flex flex-wrap gap-2">
           {BRACKET_ROUNDS.map((round) => {
             const populatedCount = fullBracket[round.key].filter((s) => s.match !== null).length;
             return (
               <div
                 key={round.key}
-                className="border-b border-l border-white/10 px-3 py-3 last:border-l-0 sm:border-b-0"
+                className="min-w-[104px] flex-1 rounded-xl border border-white/10 bg-[#13161B] px-3 py-2.5"
               >
                 <div className="text-xs font-bold text-white">{round.label}</div>
                 <div className="mt-1 text-[11px] font-semibold text-[#98A3B3] tabular-nums">

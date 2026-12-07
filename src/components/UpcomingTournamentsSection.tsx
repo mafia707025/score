@@ -40,7 +40,7 @@ export function UpcomingTournamentsSection({
         {/* Section Header + Filter Bar */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-extrabold text-[#123C29]">منافسات الفيوم الرسمية</p>
+            <p className="text-xs font-extrabold tracking-wide text-[#B87D14]">منافسات الفيوم الرسمية</p>
             <h2 className="font-display mt-1 text-2xl font-extrabold text-[#0B0D10] sm:text-3xl">
               البطولات القادمة
             </h2>
