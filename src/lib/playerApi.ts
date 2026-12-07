@@ -5,6 +5,7 @@ import { normalizeDigits } from '../utils/championshipLogic';
  * كل حاجات حساب اللاعب بتيجي من Supabase.
  * البروفايل والرصيد من my_profile()، والحركات من my_transactions()،
  * والانضمام من register_with_balance() — الخصم بيحصل على السيرفر بس.
+ * كل الأسعار بالعملات، مش بالجنيه.
  */
 
 export interface MyProfile {
@@ -13,6 +14,7 @@ export interface MyProfile {
   fullName: string | null;
   email: string | null;
   phone: string | null;
+  gameHandle: string | null;
   role: string | null;
   balance: number | null;
 }
@@ -26,24 +28,45 @@ export interface BalanceTransaction {
   balanceAfter: number | null;
 }
 
+export interface AppNotification {
+  id: string;
+  title: string | null;
+  body: string | null;
+  type: string | null;
+  isRead: boolean;
+  createdAtISO: string | null;
+}
+
+export interface StoreItem {
+  id: string;
+  name: string | null;
+  description: string | null;
+  priceCoins: number;
+  stock: number;
+  isActive: boolean;
+}
+
+export interface StoreOrder {
+  id: string;
+  itemName: string | null;
+  priceCoins: number | null;
+  status: string | null;
+  createdAtISO: string | null;
+}
+
+export interface CashoutRequest {
+  id: string;
+  coins: number | null;
+  egpAmount: number | null;
+  cashNumber: string | null;
+  status: string | null;
+  createdAtISO: string | null;
+}
+
 export class BookingNotReadyError extends Error {
   constructor() {
-    super('الحجز أونلاين لسه بيتفعّل — كلّمنا على واتساب ونحجزلك.');
+    super('الحجز أونلاين مش متاح دلوقتي — حاول تاني.');
     this.name = 'BookingNotReadyError';
-  }
-}
-
-export class SessionExpiredError extends Error {
-  constructor() {
-    super('جلسة الدخول انتهت — سجّل دخول تاني وأكمل الحجز.');
-    this.name = 'SessionExpiredError';
-  }
-}
-
-export class AlreadyRegisteredError extends Error {
-  constructor() {
-    super('انت مسجل في البطولة دي بالفعل — مكانك محفوظ.');
-    this.name = 'AlreadyRegisteredError';
   }
 }
 
@@ -91,6 +114,7 @@ function mapProfileRow(row: Row, userId: string | null): MyProfile {
     fullName: firstString(row, ['full_name', 'name', 'display_name', 'player_name']),
     email: firstString(row, ['email']),
     phone: firstString(row, ['phone', 'whatsapp', 'mobile']),
+    gameHandle: firstString(row, ['game_handle', 'game_name', 'in_game_name']),
     role: firstString(row, ['role']),
     balance: firstNumber(row, ['balance', 'balance_egp', 'wallet_balance', 'credit', 'current_balance']),
   };
@@ -130,18 +154,29 @@ export function isValidPhone(input: string): boolean {
   return /^(01[0125]\d{8}|201[0125]\d{8}|\d{10,15})$/.test(cleaned);
 }
 
+export function cleanCashNumber(input: string): string {
+  return normalizeDigits(input).replace(/[\s\-()+]/g, '');
+}
+
+export function isValidCashNumber(input: string): boolean {
+  const cleaned = cleanCashNumber(input);
+  return /^01[0125]\d{8}$/.test(cleaned);
+}
+
 /**
- * حفظ اسم ورقم اللاعب في البروفايل.
- * الأعمدة المسموحة للمستخدم: full_name و phone بس — الإيميل بييجي من جوجل
- * وrole/is_active ملك الإدارة، فأي محاولة لكتابتهم بترجع permission denied.
+ * حفظ بيانات اللاعب في البروفايل.
+ * الأعمدة المسموحة للمستخدم: full_name و phone و game_handle بس —
+ * الإيميل بييجي من جوجل وrole/is_active ملك الإدارة،
+ * فأي محاولة لكتابتهم بترجع permission denied.
  */
 export async function saveMyProfile(
   userId: string,
-  input: { fullName: string; phone: string },
+  input: { fullName: string; phone: string; gameHandle?: string },
 ): Promise<void> {
   const payload = {
     full_name: input.fullName.trim(),
     phone: cleanPhone(input.phone),
+    game_handle: (input.gameHandle ?? '').trim(),
   };
 
   const { data, error } = await supabase
@@ -165,6 +200,14 @@ export async function saveMyProfile(
   }
 }
 
+const TX_TYPE_LABELS: Record<string, { label: string; direction: BalanceTransaction['direction'] }> = {
+  topup: { label: 'شحن رصيد', direction: 'in' },
+  tournament_fee: { label: 'رسوم بطولة', direction: 'out' },
+  refund: { label: 'استرجاع رصيد', direction: 'in' },
+  store_purchase: { label: 'شراء من المتجر', direction: 'out' },
+  cashout: { label: 'سحب فلوس', direction: 'out' },
+};
+
 /** سجل الشحن والخصم من my_transactions(). */
 export async function fetchMyTransactions(): Promise<BalanceTransaction[]> {
   const { data, error } = await supabase.rpc('my_transactions');
@@ -174,12 +217,10 @@ export async function fetchMyTransactions(): Promise<BalanceTransaction[]> {
   return rows.map((row, index) => {
     const amount = firstNumber(row, ['amount', 'amount_egp', 'value', 'delta', 'change']);
     const rawType = (firstString(row, ['type', 'kind', 'transaction_type', 'direction']) ?? '').toLowerCase();
-    let direction: BalanceTransaction['direction'] = 'unknown';
-    if (rawType.includes('top') || rawType.includes('deposit') || rawType.includes('credit') || rawType.includes('charge_up')) {
-      direction = 'in';
-    } else if (rawType.includes('deduct') || rawType.includes('withdraw') || rawType.includes('debit') || rawType.includes('book') || rawType.includes('charge')) {
-      direction = 'out';
-    } else if (amount !== null) {
+    const known = TX_TYPE_LABELS[rawType];
+    const note = firstString(row, ['note', 'description', 'reason', 'label', 'title', 'reference']);
+    let direction: BalanceTransaction['direction'] = known?.direction ?? 'unknown';
+    if (!known && amount !== null) {
       direction = amount >= 0 ? 'in' : 'out';
     }
 
@@ -187,7 +228,7 @@ export async function fetchMyTransactions(): Promise<BalanceTransaction[]> {
       id: firstString(row, ['id', 'transaction_id']) ?? `tx-${index}`,
       amount: amount === null ? null : Math.abs(amount),
       direction,
-      label: firstString(row, ['description', 'reason', 'note', 'label', 'title', 'reference']),
+      label: note ?? known?.label ?? (direction === 'in' ? 'شحن رصيد' : 'خصم'),
       createdAtISO: firstString(row, ['created_at', 'created', 'inserted_at', 'date_time', 'at']),
       balanceAfter: firstNumber(row, ['balance_after', 'balance', 'running_balance']),
     };
@@ -218,23 +259,6 @@ export async function registerWithBalance(
     if (code === 'PGRST202' || code === '42883' || message.includes('could not find the function')) {
       throw new BookingNotReadyError();
     }
-    if (
-      code === 'PGRST301' ||
-      code === '401' ||
-      message.includes('login required') ||
-      message.includes('jwt') ||
-      message.includes('not authenticated')
-    ) {
-      throw new SessionExpiredError();
-    }
-    if (
-      code === '23505' ||
-      message.includes('already') ||
-      message.includes('duplicate') ||
-      message.includes('مسجل')
-    ) {
-      throw new AlreadyRegisteredError();
-    }
     if (message.includes('balance') || message.includes('رصيد') || code === '23514') {
       throw new InsufficientBalanceError();
     }
@@ -246,4 +270,117 @@ export async function registerWithBalance(
     registrationId: firstString(row, ['registration_id', 'id']),
     newBalance: firstNumber(row, ['new_balance', 'balance', 'balance_after']),
   };
+}
+
+/** إشعارات اللاعب من my_notifications(). */
+export async function fetchMyNotifications(limit = 20): Promise<AppNotification[]> {
+  const { data, error } = await supabase.rpc('my_notifications', { p_limit: limit });
+  if (error || !data) return [];
+  const rows: Row[] = Array.isArray(data) ? (data as Row[]) : [];
+  return rows.map((row, index) => ({
+    id: firstString(row, ['id']) ?? `n-${index}`,
+    title: firstString(row, ['title']),
+    body: firstString(row, ['body']),
+    type: firstString(row, ['type']),
+    isRead: row['is_read'] === true,
+    createdAtISO: firstString(row, ['created_at']),
+  }));
+}
+
+export async function markAllNotificationsRead(): Promise<void> {
+  await supabase.rpc('mark_all_notifications_read');
+}
+
+export async function markNotificationsRead(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  await supabase.rpc('mark_notifications_read', { p_ids: ids });
+}
+
+/** منتجات المتجر المفعّلة (قراءة عامة). */
+export async function fetchStoreItems(): Promise<StoreItem[]> {
+  const { data, error } = await supabase
+    .from('store_items')
+    .select('id, name, description, price_coins, stock, is_active')
+    .eq('is_active', true)
+    .order('created_at', { ascending: true });
+  if (error || !data) return [];
+  return (data as Row[]).map((row) => ({
+    id: firstString(row, ['id']) ?? '',
+    name: firstString(row, ['name']),
+    description: firstString(row, ['description']),
+    priceCoins: firstNumber(row, ['price_coins']) ?? 0,
+    stock: firstNumber(row, ['stock']) ?? -1,
+    isActive: row['is_active'] !== false,
+  }));
+}
+
+export async function buyStoreItem(itemId: string): Promise<{ orderId: string | null; newBalance: number | null }> {
+  const { data, error } = await supabase.rpc('buy_store_item', { p_item_id: itemId });
+  if (error) {
+    const message = (error.message ?? '').toLowerCase();
+    if (message.includes('رصيد') || message.includes('balance')) {
+      throw new InsufficientBalanceError();
+    }
+    if (message.includes('out of stock')) {
+      throw new Error('المنتج ده خلص من المخزون.');
+    }
+    throw new Error('الشراء مشتمش، حاول تاني.');
+  }
+  const row = asRow(data) ?? {};
+  return {
+    orderId: firstString(row, ['order_id', 'id']),
+    newBalance: firstNumber(row, ['new_balance', 'balance']),
+  };
+}
+
+/** طلبات اللاعب من المتجر. */
+export async function fetchMyOrders(): Promise<StoreOrder[]> {
+  const { data, error } = await supabase.rpc('my_orders', { p_limit: 20 });
+  if (error || !data) return [];
+  const rows: Row[] = Array.isArray(data) ? (data as Row[]) : [];
+  return rows.map((row, index) => ({
+    id: firstString(row, ['id']) ?? `o-${index}`,
+    itemName: firstString(row, ['item_name']),
+    priceCoins: firstNumber(row, ['price_coins']),
+    status: firstString(row, ['status']),
+    createdAtISO: firstString(row, ['created_at']),
+  }));
+}
+
+/** طلب سحب الرصيد فلوس (فودافون كاش). الخصم بيحصل لما الإدارة توافق. */
+export async function requestCashout(
+  coins: number,
+  cashNumber: string,
+): Promise<{ requestId: string | null; egpAmount: number | null }> {
+  const { data, error } = await supabase.rpc('request_cashout', {
+    p_coins: coins,
+    p_cash_number: cleanCashNumber(cashNumber),
+  });
+  if (error) {
+    const message = error.message ?? '';
+    if (message.includes('الحد الأدنى')) throw new Error(message);
+    if (message.includes('فودافون كاش')) throw new Error(message);
+    if (message.includes('رصيد')) throw new InsufficientBalanceError();
+    throw new Error('الطلب مشتمش، حاول تاني.');
+  }
+  const row = asRow(data) ?? {};
+  return {
+    requestId: firstString(row, ['request_id', 'id']),
+    egpAmount: firstNumber(row, ['egp_amount']),
+  };
+}
+
+/** طلبات السحب بتاعة اللاعب. */
+export async function fetchMyCashouts(): Promise<CashoutRequest[]> {
+  const { data, error } = await supabase.rpc('my_cashouts', { p_limit: 20 });
+  if (error || !data) return [];
+  const rows: Row[] = Array.isArray(data) ? (data as Row[]) : [];
+  return rows.map((row, index) => ({
+    id: firstString(row, ['id']) ?? `c-${index}`,
+    coins: firstNumber(row, ['coins']),
+    egpAmount: firstNumber(row, ['egp_amount']),
+    cashNumber: firstString(row, ['cash_number']),
+    status: firstString(row, ['status']),
+    createdAtISO: firstString(row, ['created_at']),
+  }));
 }

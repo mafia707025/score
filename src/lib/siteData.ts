@@ -1,26 +1,40 @@
-import type { PublicRegistrationRow, RawMatchRow, TournamentItem, TournamentMatch, TournamentRow } from '../types';
+import type { RawMatchRow, TournamentItem, TournamentMatch, TournamentRow } from '../types';
 import { buildTournamentList, mapRawMatchRow } from '../utils/championshipLogic';
 import { publicSupabase } from './supabase';
 
 export interface SiteData {
   tournaments: TournamentItem[];
   matches: TournamentMatch[];
-  /** الأماكن المتاحة بقت محسوبة من عدد الحجوزات — لو مش مسموح نقراها بنخفي العدّاد */
+  /** الأماكن المتاحة محسوبة من RPC — لو مش مسموح نقراها بنخفي العدّاد */
   spotsKnown: boolean;
+}
+
+type SpotsRow = Record<string, unknown>;
+
+function readSpots(value: unknown): { confirmed: number; registered: number } | null {
+  const row: SpotsRow | null = Array.isArray(value)
+    ? ((value[0] as SpotsRow | undefined) ?? null)
+    : ((value as SpotsRow | null) ?? null);
+  if (!row) return null;
+  const registered = row['registered_count'];
+  const regNum = typeof registered === 'number' ? registered : Number(registered);
+  if (!Number.isFinite(regNum)) return null;
+  // الـ RPC بيرجع عدد المسجلين غير الملغي (مؤكد + مستني) — بنعتبره
+  // المؤكد عشان العدّاد ميعرضش أماكن أكتر من الحقيقة.
+  return { registered: regNum, confirmed: regNum };
 }
 
 /**
  * بيانات الموقع العامة: البطولات والماتشات بس.
- * الحجوزات بقت مقفولة للقراءة (RLS) بعد ما اتشالت قايمة اللاعبين،
+ * عدد الأماكن بييجي من RPC tournament_spots (العدّاد الرسمي من السيرفر)،
  * فلو القراءة فشلت بنكمّل من غير عدّاد أماكن بدل ما الصفحة تقع.
  */
 export async function fetchSiteData(): Promise<SiteData> {
-  const [tournamentsRes, registrationsRes, matchesRes] = await Promise.all([
+  const [tournamentsRes, matchesRes] = await Promise.all([
     publicSupabase
       .from('tournaments')
       .select('id, title, game_type, location, date_time, max_spots, entry_fee, prize_pool, status')
       .order('date_time', { ascending: true }),
-    publicSupabase.from('registrations').select('id, tournament_id, captain_name, team_name, payment_status, created_at'),
     publicSupabase.from('matches').select('*'),
   ]);
 
@@ -29,10 +43,25 @@ export async function fetchSiteData(): Promise<SiteData> {
   }
 
   const rawTournaments = (tournamentsRes.data ?? []) as TournamentRow[];
-  const spotsKnown = !registrationsRes.error;
-  const rawRegistrations = spotsKnown ? ((registrationsRes.data ?? []) as PublicRegistrationRow[]) : [];
 
-  const tournaments = buildTournamentList(rawTournaments, rawRegistrations);
+  const counts = new Map<string, { confirmed: number; registered: number }>();
+  let spotsKnown = true;
+  await Promise.all(
+    rawTournaments.map(async (row) => {
+      const { data, error } = await publicSupabase.rpc('tournament_spots', {
+        p_tournament_id: row.id,
+      });
+      if (error) {
+        spotsKnown = false;
+        return;
+      }
+      const parsed = readSpots(data);
+      if (parsed) counts.set(String(row.id), parsed);
+      else spotsKnown = false;
+    }),
+  );
+
+  const tournaments = buildTournamentList(rawTournaments, counts);
 
   let matches: TournamentMatch[] = [];
   if (!matchesRes.error) {
