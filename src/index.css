@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ============================================================
-   SCORE — player site design system (dark default + light mode)
+   MuRex — player site design system (dark default + light mode)
    Tokens are CSS variables so one class works in both themes:
    the `.dark` class on <html> flips the values.
    Dark (default): Canvas #0F172A · Card #1E293B · Text #F1F5F9
@@ -193,6 +193,16 @@ html:not(.dark) .card {
 .btn-ghost:hover:not(:disabled) {
   border-color: rgba(245, 176, 65, 0.65);
   color: var(--color-gold-dark);
+}
+
+/* شريط تمرير أفقي مخفي — للتبويبات على الموبايل من غير ما يبان شريط */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* شارة ذهبية صغيرة */

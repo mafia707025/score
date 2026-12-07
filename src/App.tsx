@@ -4,6 +4,7 @@ import type { User as SupabaseUser } from '@supabase/supabase-js';
 import { AuthModal } from './components/AuthModal';
 import { BalanceSection } from './components/BalanceSection';
 import { BookingSection } from './components/BookingSection';
+import { ExchangeSection } from './components/ExchangeSection';
 import { Footer } from './components/Footer';
 import { HeaderBar } from './components/HeaderBar';
 import { MyProgressSection } from './components/MyProgressSection';
@@ -251,6 +252,7 @@ export default function App() {
       { id: 'booking', label: 'الحجز' },
       { id: 'balance', label: 'رصيدي' },
       { id: 'store', label: 'المتجر' },
+      { id: 'exchange', label: 'التبديل' },
       { id: 'profile', label: 'بروفايلي' },
       { id: 'progress', label: 'تقدمك' },
     ],
@@ -328,6 +330,14 @@ export default function App() {
           loggedIn={Boolean(user)}
           onSignIn={() => setAuthOpen(true)}
           onBought={() => void loadAccount(user)}
+        />
+
+        <ExchangeSection
+          user={user}
+          profile={profile}
+          loggedIn={Boolean(user)}
+          onSignIn={() => setAuthOpen(true)}
+          onExchangeRequested={() => void loadAccount(user)}
         />
 
         <ProfileSection
