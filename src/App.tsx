@@ -122,7 +122,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0D10] text-[#F1F3F5]">
+    <div className="min-h-screen bg-[#0E141B] text-[#F2F5F9]">
       <Navbar
         tournaments={data.tournaments}
         onNavigateSection={navigateToSection}

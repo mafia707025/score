@@ -25,7 +25,7 @@ export function ScoreLogo({ compact = false }: ScoreLogoProps) {
         {/* Inner bevel line */}
         <path
           d="M20 6L33 11V22C33 30.3 27.3 36.4 20 39.2C12.7 36.4 7 30.3 7 22V11L20 6Z"
-          fill="#0B0D10"
+          fill="#F2F5F9"
           stroke="#F5B041"
           strokeOpacity="0.28"
           strokeWidth="1"

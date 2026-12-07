@@ -31,11 +31,11 @@ export function PlayersListSection({ players, loading }: PlayersListSectionProps
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-extrabold tracking-wide text-[#B87D14]">المشاركين في البطولات</p>
+            <p className="text-xs font-extrabold tracking-wide text-[#F5B041]">المشاركين في البطولات</p>
             <h2 className="font-display mt-1 text-2xl font-extrabold text-white sm:text-3xl">
               قائمة اللاعبين المسجلين
             </h2>
-            <p className="mt-1 text-xs text-[#98A3B3]">
+            <p className="mt-1 text-xs text-[#94A2B3]">
               بتظهر أسماء اللاعبين وحالة التأكيد بس، وأرقام التليفونات سرية تماماً.
             </p>
           </div>
@@ -45,7 +45,7 @@ export function PlayersListSection({ players, loading }: PlayersListSectionProps
               <Users className="h-4 w-4 text-[#F5B041]" aria-hidden="true" />
               <span>الإجمالي: {players.length}</span>
             </span>
-            <span className="text-[#2FA36B]">مؤكد: {confirmedCount}</span>
+            <span className="text-[#F5B041]">مؤكد: {confirmedCount}</span>
             <span className="text-[#F5B041]">مستني التأكيد: {pendingCount}</span>
           </div>
         </div>
@@ -57,7 +57,7 @@ export function PlayersListSection({ players, loading }: PlayersListSectionProps
             </label>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#788294]"
+                className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A2B3]"
                 aria-hidden="true"
               />
               <input
@@ -66,7 +66,7 @@ export function PlayersListSection({ players, loading }: PlayersListSectionProps
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="دوّر باسم اللاعب..."
-                className="min-h-[44px] w-full rounded-xl border border-white/12 bg-[#13161B] py-2 pr-10 pl-4 text-sm text-white placeholder:text-[#6D7788] focus:border-[#F5B041] focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-white/12 bg-[#13161B] py-2 pr-10 pl-4 text-sm text-white placeholder:text-[#94A2B3] focus:border-[#F5B041] focus:outline-none"
               />
             </div>
           </div>
@@ -89,18 +89,18 @@ export function PlayersListSection({ players, loading }: PlayersListSectionProps
             <p className="font-display text-lg font-bold text-white">
               لسه مفيش لاعبين مسجلين دلوقتي
             </p>
-            <p className="mt-2 text-sm text-[#98A3B3]">
+            <p className="mt-2 text-sm text-[#94A2B3]">
               أول ما أي لاعب يسجّل في البطولة هيظهر اسمه وحالة تأكيده هنا على طول.
             </p>
             <a
               href="#register"
-              className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#F5B041] px-6 py-2.5 text-sm font-extrabold text-[#0B0D10] transition-colors hover:bg-[#E5A032]"
+              className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#F5B041] px-6 py-2.5 text-sm font-extrabold text-[#0B0F14] transition-colors hover:bg-[#E5A032]"
             >
               سجّل نفسك في البطولة
             </a>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-white/10 bg-[#13161B] px-6 py-10 text-center text-sm text-[#98A3B3]">
+          <div className="mt-6 rounded-2xl border border-white/10 bg-[#13161B] px-6 py-10 text-center text-sm text-[#94A2B3]">
             مفيش لاعب بالاسم ده «{query}».
           </div>
         ) : (
@@ -116,7 +116,7 @@ export function PlayersListSection({ players, loading }: PlayersListSectionProps
                   className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#13161B] px-4 py-3.5"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="font-brand text-lg font-bold text-[#788294] tabular-nums">
+                    <span className="font-brand text-lg font-bold text-[#94A2B3] tabular-nums">
                       #{idx + 1}
                     </span>
                     <span className="truncate text-sm font-bold text-white">
@@ -126,7 +126,7 @@ export function PlayersListSection({ players, loading }: PlayersListSectionProps
 
                   <span
                     className={`inline-flex shrink-0 items-center gap-1.5 text-xs font-bold whitespace-nowrap ${
-                      isConfirmed ? 'text-[#2FA36B]' : 'text-[#F5B041]'
+                      isConfirmed ? 'text-[#F5B041]' : 'text-[#F5B041]'
                     }`}
                   >
                     {isConfirmed ? (

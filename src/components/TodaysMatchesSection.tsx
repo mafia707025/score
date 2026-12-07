@@ -26,13 +26,13 @@ export function TodaysMatchesSection({ matches, loading }: TodaysMatchesSectionP
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-extrabold tracking-wide text-[#B87D14]">المواجهات اليومية</p>
+            <p className="text-xs font-extrabold tracking-wide text-[#F5B041]">المواجهات اليومية</p>
             <h2 className="font-display mt-1 text-2xl font-extrabold text-white sm:text-3xl">
               مباريات النهاردة
             </h2>
           </div>
 
-          <div className="flex items-center gap-3 text-xs font-semibold text-[#9CA6B5] tabular-nums">
+          <div className="flex items-center gap-3 text-xs font-semibold text-[#94A2B3] tabular-nums">
             <span className="inline-flex items-center gap-1.5">
               <Calendar className="h-4 w-4 text-[#F5B041]" aria-hidden="true" />
               <span>{todayLabel}</span>
@@ -61,7 +61,7 @@ export function TodaysMatchesSection({ matches, loading }: TodaysMatchesSectionP
             <p className="font-display text-lg font-bold text-white">
               مفيش مباريات مجدولة النهاردة ({todayLabel})
             </p>
-            <p className="mt-2 text-sm text-[#98A3B3]">
+            <p className="mt-2 text-sm text-[#94A2B3]">
               أول ما تنزل مواعيد ماتشات النهاردة وأرقام الطاولات هتظهر هنا على طول.
             </p>
           </div>
@@ -75,9 +75,9 @@ export function TodaysMatchesSection({ matches, loading }: TodaysMatchesSectionP
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 text-xs font-bold">
                   <span className="text-[#F5B041]">{getRoundLabel(match.round)}</span>
-                  <div className="flex items-center gap-4 text-[#B8C2D1] tabular-nums">
+                  <div className="flex items-center gap-4 text-[#94A2B3] tabular-nums">
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5 text-[#2FA36B]" aria-hidden="true" />
+                      <Clock className="h-3.5 w-3.5 text-[#F5B041]" aria-hidden="true" />
                       <span>{formatArabicTimeOnly(match.scheduledAtISO)}</span>
                     </span>
                     <span className="inline-flex items-center gap-1">
@@ -102,7 +102,7 @@ export function TodaysMatchesSection({ matches, loading }: TodaysMatchesSectionP
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-white/10 bg-[#0B0D10] px-3 py-1 text-xs font-extrabold text-[#F5B041] tabular-nums">
+                  <div className="rounded-lg border border-white/10 bg-[#0E141B] px-3 py-1 text-xs font-extrabold text-[#F5B041] tabular-nums">
                     {match.score1 !== null && match.score2 !== null
                       ? `${match.score1} - ${match.score2}`
                       : 'ضد'}

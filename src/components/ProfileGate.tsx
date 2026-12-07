@@ -125,17 +125,17 @@ export function ProfileGate() {
       aria-label="كمّل بيانات حسابك"
       className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 p-4"
     >
-      <div className="w-full max-w-sm rounded-2xl border border-[#E2E6EC] bg-white p-6 shadow-2xl dark:border-[#262C34] dark:bg-[#13161B]">
+      <div className="w-full max-w-sm rounded-2xl border border-[#222C3A] bg-[#11161E] p-6 shadow-2xl dark:border-[#222C3A] dark:bg-[#13161B]">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#FEF3C7] text-[#92400E] dark:bg-[#123322] dark:text-[#F5C675]">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#2A2317] text-[#F5B041] dark:bg-[#0E141B] dark:text-[#F8CE8A]">
             <UserRound className="h-5 w-5" aria-hidden="true" />
           </span>
-          <h2 className="font-display text-lg font-extrabold text-[#0F172A] dark:text-white">
+          <h2 className="font-display text-lg font-extrabold text-[#F2F5F9] dark:text-white">
             كمّل بيانات حسابك
           </h2>
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-[#64748B] dark:text-[#9AA3AD]">
+        <p className="mt-3 text-xs leading-relaxed text-[#94A2B3] dark:text-[#94A2B3]">
           محتاجين اسمك ورقم موبايلك عشان نحجز مكانك في البطولة ونأكد حجزك بسهولة.
           {profile?.user_code ? ` كود حسابك: ${profile.user_code}` : ''}
         </p>
@@ -144,7 +144,7 @@ export function ProfileGate() {
           <div>
             <label
               htmlFor="profile-name"
-              className="mb-1.5 block text-sm font-bold text-[#0F172A] dark:text-[#E6ECF3]"
+              className="mb-1.5 block text-sm font-bold text-[#F2F5F9] dark:text-[#F2F5F9]"
             >
               الاسم الكامل
             </label>
@@ -155,14 +155,14 @@ export function ProfileGate() {
               onChange={(e) => setFullName(e.target.value)}
               placeholder="مثال: أحمد سامي محمود"
               autoComplete="name"
-              className="min-h-[48px] w-full rounded-xl border border-[#E2E6EC] bg-[#F6F8FB] px-4 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#F5B041] focus:outline-none dark:border-[#262C34] dark:bg-[#0B0D10] dark:text-white dark:placeholder:text-[#667082]"
+              className="min-h-[48px] w-full rounded-xl border border-[#222C3A] bg-[#080C11] px-4 py-2.5 text-sm text-[#F2F5F9] placeholder:text-[#94A2B3] focus:border-[#F5B041] focus:outline-none dark:border-[#222C3A] dark:bg-[#0E141B] dark:text-white dark:placeholder:text-[#94A2B3]"
             />
           </div>
 
           <div>
             <label
               htmlFor="profile-phone"
-              className="mb-1.5 block text-sm font-bold text-[#0F172A] dark:text-[#E6ECF3]"
+              className="mb-1.5 block text-sm font-bold text-[#F2F5F9] dark:text-[#F2F5F9]"
             >
               رقم الموبايل (واتساب)
             </label>
@@ -175,17 +175,17 @@ export function ProfileGate() {
               onChange={(e) => setPhone(e.target.value)}
               placeholder="01060291032"
               autoComplete="tel"
-              className="min-h-[48px] w-full rounded-xl border border-[#E2E6EC] bg-[#F6F8FB] px-4 py-2.5 text-left text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#F5B041] focus:outline-none dark:border-[#262C34] dark:bg-[#0B0D10] dark:text-white dark:placeholder:text-[#667082]"
+              className="min-h-[48px] w-full rounded-xl border border-[#222C3A] bg-[#080C11] px-4 py-2.5 text-left text-sm text-[#F2F5F9] placeholder:text-[#94A2B3] focus:border-[#F5B041] focus:outline-none dark:border-[#222C3A] dark:bg-[#0E141B] dark:text-white dark:placeholder:text-[#94A2B3]"
             />
           </div>
 
           <div>
-            <span className="mb-1.5 block text-sm font-bold text-[#0F172A] dark:text-[#E6ECF3]">
+            <span className="mb-1.5 block text-sm font-bold text-[#F2F5F9] dark:text-[#F2F5F9]">
               البريد الإلكتروني
             </span>
             <p
               dir="ltr"
-              className="min-h-[48px] w-full rounded-xl border border-[#E2E6EC] bg-[#F1F5F9] px-4 py-3 text-left text-sm text-[#475569] dark:border-[#262C34] dark:bg-[#1E242B] dark:text-[#9AA3AD]"
+              className="min-h-[48px] w-full rounded-xl border border-[#222C3A] bg-[#0E141B] px-4 py-3 text-left text-sm text-[#94A2B3] dark:border-[#222C3A] dark:bg-[#222C3A] dark:text-[#94A2B3]"
             >
               {user.email ?? '—'}
             </p>
@@ -194,7 +194,7 @@ export function ProfileGate() {
           {error && (
             <p
               role="alert"
-              className="rounded-xl bg-[#FDECEC] px-4 py-3 text-xs font-semibold text-[#B91C1C] dark:bg-[#1B1214] dark:text-[#F4B4B2]"
+              className="rounded-xl bg-[#2A1A1E] px-4 py-3 text-xs font-semibold text-[#EF6B6B] dark:bg-[#1B1214] dark:text-[#F3A3A3]"
             >
               {error}
             </p>
@@ -203,7 +203,7 @@ export function ProfileGate() {
           <button
             type="submit"
             disabled={saving}
-            className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#F5B041] px-6 py-3 text-base font-extrabold text-[#0B0D10] transition-colors hover:bg-[#E5A032] disabled:opacity-60"
+            className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#F5B041] px-6 py-3 text-base font-extrabold text-[#0B0F14] transition-colors hover:bg-[#E5A032] disabled:opacity-60"
           >
             {saving && <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />}
             <span>{saving ? 'جاري الحفظ...' : 'حفظ البيانات'}</span>
@@ -212,7 +212,7 @@ export function ProfileGate() {
           <button
             type="button"
             onClick={() => void handleSignOut()}
-            className="w-full text-center text-xs font-semibold text-[#64748B] underline-offset-4 hover:underline dark:text-[#9AA3AD]"
+            className="w-full text-center text-xs font-semibold text-[#94A2B3] underline-offset-4 hover:underline dark:text-[#94A2B3]"
           >
             تسجيل الخروج
           </button>

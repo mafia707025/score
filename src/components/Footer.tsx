@@ -6,12 +6,12 @@ interface FooterProps {
 
 export function Footer({ onNavigateSection }: FooterProps) {
   return (
-    <footer className="bg-[#0B0D10] py-10">
+    <footer className="bg-[#0E141B] py-10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
           <ScoreLogo compact />
 
-          <div className="flex flex-wrap items-center gap-6 text-sm font-semibold text-[#98A3B3]">
+          <div className="flex flex-wrap items-center gap-6 text-sm font-semibold text-[#94A2B3]">
             <a
               href="#upcoming-tournaments"
               onClick={(e) => {
@@ -65,7 +65,7 @@ export function Footer({ onNavigateSection }: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-8 border-t border-white/10 pt-6 text-xs text-[#8E99AA]">
+        <div className="mt-8 border-t border-white/10 pt-6 text-xs text-[#94A2B3]">
           <p className="font-semibold">© SCORE — بطولات الفيوم الرسمية</p>
         </div>
       </div>

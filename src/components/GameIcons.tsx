@@ -10,7 +10,7 @@ export function MuRexLaurelLogo() {
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="shrink-0 text-[#0F172A] dark:text-white"
+        className="shrink-0 text-[#F2F5F9] dark:text-white"
       >
         {/* Left laurel branch */}
         <path
@@ -52,7 +52,7 @@ export function MuRexLaurelLogo() {
         dir="ltr"
         className="font-brand text-2xl font-extrabold tracking-wide text-white leading-none"
       >
-        Mu<span className="text-[#F5B041]">Rex</span>
+        SC<span className="text-[#F5B041]">ORE</span>
       </span>
     </div>
   );
@@ -80,7 +80,7 @@ export function EightBallIcon({ className = 'h-11 w-11' }: { className?: string 
         x="24"
         y="28.5"
         textAnchor="middle"
-        fill="#0B0D10"
+        fill="#F2F5F9"
         fontFamily="Barlow Condensed, sans-serif"
         fontWeight="800"
         fontSize="14.5"
@@ -112,7 +112,7 @@ export function GamepadIcon({ className = 'h-11 w-11' }: { className?: string })
       {/* Action buttons */}
       <circle cx="33" cy="21" r="1.7" fill="#F5B041" />
       <circle cx="36.5" cy="24" r="1.7" fill="#FFFFFF" />
-      <circle cx="33" cy="27" r="1.7" fill="#2FA36B" />
+      <circle cx="33" cy="27" r="1.7" fill="#F5B041" />
       <circle cx="29.5" cy="24" r="1.7" fill="#FFFFFF" />
     </svg>
   );

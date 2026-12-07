@@ -19,17 +19,17 @@ const PODIUM_STYLES = [
   },
   {
     rankLabel: 'المركز الثاني',
-    borderClass: 'border-[#B8C2D1]/45',
+    borderClass: 'border-[#94A2B3]/45',
     rankTextClass: 'text-[#D6DEE8]',
-    trophyBgClass: 'bg-[#B8C2D1]/12 text-[#D6DEE8]',
+    trophyBgClass: 'bg-[#1A2230]/12 text-[#D6DEE8]',
     winsTextClass: 'text-[#E3E9F1]',
   },
   {
     rankLabel: 'المركز الثالث',
     borderClass: 'border-[#CD7F32]/60',
-    rankTextClass: 'text-[#E09B55]',
-    trophyBgClass: 'bg-[#CD7F32]/15 text-[#E09B55]',
-    winsTextClass: 'text-[#E09B55]',
+    rankTextClass: 'text-[#F5B041]',
+    trophyBgClass: 'bg-[#CD7F32]/15 text-[#F5B041]',
+    winsTextClass: 'text-[#F5B041]',
   },
 ] as const;
 
@@ -74,21 +74,21 @@ export function HallOfFameSection({ champions, loading }: HallOfFameSectionProps
   return (
     <section
       id="hall-of-fame"
-      className="border-b border-white/10 bg-[#0B0D10] py-16 sm:py-24"
+      className="border-b border-white/10 bg-[#0E141B] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 items-stretch overflow-hidden rounded-2xl border border-white/10 bg-[#13161B] lg:grid-cols-12">
           <div className="flex flex-col justify-center p-6 sm:p-8 lg:col-span-6">
-            <p className="text-xs font-extrabold tracking-wide text-[#B87D14]">التصنيف والأبطال</p>
+            <p className="text-xs font-extrabold tracking-wide text-[#F5B041]">التصنيف والأبطال</p>
             <h2 className="font-display mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">
               لوحة الشرف
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#9CA6B5]">
+            <p className="mt-2.5 text-sm leading-relaxed text-[#94A2B3]">
               أكتر اللاعبين والفرق اللي كسبوا بطولات SCORE في الفيوم، مترتبين حسب عدد البطولات.
             </p>
           </div>
 
-          <div className="aspect-[16/8] w-full overflow-hidden border-t border-white/10 bg-[#123C29] lg:col-span-6 lg:aspect-auto lg:min-h-[200px] lg:border-t-0 lg:border-r">
+          <div className="aspect-[16/8] w-full overflow-hidden border-t border-white/10 bg-[#171F29] lg:col-span-6 lg:aspect-auto lg:min-h-[200px] lg:border-t-0 lg:border-r">
             {!tableImgError ? (
               <img loading="lazy" decoding="async"
                 src={BILLIARDS_IMAGES.breakTable}
@@ -98,7 +98,7 @@ export function HallOfFameSection({ champions, loading }: HallOfFameSectionProps
                 className="h-full w-full object-cover object-center"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-[#123C29] text-sm font-bold text-[#DCECE3]">
+              <div className="flex h-full w-full items-center justify-center bg-[#171F29] text-sm font-bold text-[#C9D3DF]">
                 أبطال بطولات الفيوم
               </div>
             )}
@@ -122,7 +122,7 @@ export function HallOfFameSection({ champions, loading }: HallOfFameSectionProps
             <p className="font-display text-lg font-bold text-white">
               لسه مفيش أبطال متسجلين في لوحة الشرف
             </p>
-            <p className="mt-2 text-sm text-[#98A3B3]">
+            <p className="mt-2 text-sm text-[#94A2B3]">
               أول ما تنتهي البطولات هتظهر أسماء وصور الأبطال هنا مترتبين حسب عدد مرات الفوز.
             </p>
             <a
@@ -159,7 +159,7 @@ export function HallOfFameSection({ champions, loading }: HallOfFameSectionProps
                         {champ.name}
                       </h3>
 
-                      <p className="mt-2 text-xs text-[#9CA6B5]">
+                      <p className="mt-2 text-xs text-[#94A2B3]">
                         <span>{champ.gameType}</span>
                         {champ.lastWinDate && (
                           <>
@@ -173,7 +173,7 @@ export function HallOfFameSection({ champions, loading }: HallOfFameSectionProps
                     </div>
 
                     <div className="mt-6 flex items-baseline justify-between border-t border-white/10 pt-4">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8E99AA]">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#94A2B3]">
                         <Trophy className="h-3.5 w-3.5 text-[#F5B041]" aria-hidden="true" />
                         <span>عدد البطولات</span>
                       </span>
@@ -196,7 +196,7 @@ export function HallOfFameSection({ champions, loading }: HallOfFameSectionProps
                     className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-sm"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="font-brand text-lg font-bold text-[#8E99AA] tabular-nums">
+                      <span className="font-brand text-lg font-bold text-[#94A2B3] tabular-nums">
                         #{index + 4}
                       </span>
                       {champ.photoUrl && (
@@ -208,9 +208,9 @@ export function HallOfFameSection({ champions, loading }: HallOfFameSectionProps
                         />
                       )}
                       <span className="font-bold text-white">{champ.name}</span>
-                      <span className="text-xs text-[#98A3B3]">{champ.gameType}</span>
+                      <span className="text-xs text-[#94A2B3]">{champ.gameType}</span>
                       {champ.lastWinDate && (
-                        <span className="text-xs text-[#98A3B3]">
+                        <span className="text-xs text-[#94A2B3]">
                           · آخر فوز {formatArabicDate(champ.lastWinDate)}
                         </span>
                       )}

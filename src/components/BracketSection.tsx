@@ -47,7 +47,7 @@ function BracketMatchCard({ slot, isFinal = false }: MatchCardProps) {
         isFinal
           ? 'border-[#F5B041] bg-[#16191F]'
           : m
-            ? 'border-[#1E5E40]/70 bg-[#13161B]'
+            ? 'border-[#2A3646]/70 bg-[#13161B]'
             : 'border-white/10 bg-[#13161B]'
       }`}
     >
@@ -55,7 +55,7 @@ function BracketMatchCard({ slot, isFinal = false }: MatchCardProps) {
         className={`flex items-center justify-between gap-2 border-b px-2.5 py-1.5 text-[11px] font-bold ${
           isFinal
             ? 'border-[#F5B041]/30 bg-[#F5B041]/10 text-[#F5B041]'
-            : 'border-white/8 bg-[#0E1116] text-[#98A3B3]'
+            : 'border-white/8 bg-[#0E1116] text-[#94A2B3]'
         }`}
       >
         <span className="inline-flex items-center gap-1 tabular-nums">
@@ -63,7 +63,7 @@ function BracketMatchCard({ slot, isFinal = false }: MatchCardProps) {
           <span>{slot.code}</span>
         </span>
         {slot.feedsIntoCode ? (
-          <span className="text-[10px] font-semibold text-[#7E8A9B] tabular-nums">
+          <span className="text-[10px] font-semibold text-[#94A2B3] tabular-nums">
             المتأهل ← {slot.feedsIntoCode}
           </span>
         ) : (
@@ -73,32 +73,32 @@ function BracketMatchCard({ slot, isFinal = false }: MatchCardProps) {
 
       <div
         className={`flex items-center justify-between gap-2 border-b border-white/8 px-2.5 py-2 text-xs ${
-          p1Won ? 'bg-[#123C29]/65 font-extrabold text-[#F5B041]' : ''
+          p1Won ? 'bg-[#171F29]/65 font-extrabold text-[#F5B041]' : ''
         }`}
       >
-        <span className={`truncate ${p1 ? 'font-bold text-white' : 'text-[#6D7788]'}`}>
+        <span className={`truncate ${p1 ? 'font-bold text-white' : 'text-[#94A2B3]'}`}>
           {p1 ?? slot.player1Placeholder}
         </span>
-        <span className="font-brand text-sm font-bold text-[#C6CED9] tabular-nums">
+        <span className="font-brand text-sm font-bold text-[#C9D3DF] tabular-nums">
           {m?.score1 !== null && m?.score1 !== undefined ? m.score1 : '—'}
         </span>
       </div>
 
       <div
         className={`flex items-center justify-between gap-2 px-2.5 py-2 text-xs ${
-          p2Won ? 'bg-[#123C29]/65 font-extrabold text-[#F5B041]' : ''
+          p2Won ? 'bg-[#171F29]/65 font-extrabold text-[#F5B041]' : ''
         }`}
       >
-        <span className={`truncate ${p2 ? 'font-bold text-white' : 'text-[#6D7788]'}`}>
+        <span className={`truncate ${p2 ? 'font-bold text-white' : 'text-[#94A2B3]'}`}>
           {p2 ?? slot.player2Placeholder}
         </span>
-        <span className="font-brand text-sm font-bold text-[#C6CED9] tabular-nums">
+        <span className="font-brand text-sm font-bold text-[#C9D3DF] tabular-nums">
           {m?.score2 !== null && m?.score2 !== undefined ? m.score2 : '—'}
         </span>
       </div>
 
       {(m?.tableNumber || m?.scheduledAtISO) && (
-        <div className="flex items-center justify-between border-t border-white/8 bg-[#0B0D10] px-2.5 py-1 text-[10px] font-semibold text-[#8E99AA] tabular-nums">
+        <div className="flex items-center justify-between border-t border-white/8 bg-[#0E141B] px-2.5 py-1 text-[10px] font-semibold text-[#94A2B3] tabular-nums">
           <span>{m.tableNumber ? `طاولة ${m.tableNumber}` : ''}</span>
           <span>{m.scheduledAtISO ? formatArabicTimeOnly(m.scheduledAtISO) : ''}</span>
         </div>
@@ -155,15 +155,15 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
   const activeRegionMeta = REGION_TABS.find((t) => t.id === activeRegion) ?? REGION_TABS[0];
 
   return (
-    <section id="bracket" className="border-b border-white/10 bg-[#0B0D10] py-16 sm:py-24">
+    <section id="bracket" className="border-b border-white/10 bg-[#0E141B] py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-extrabold tracking-wide text-[#B87D14]">نظام خروج المغلوب</p>
+            <p className="text-xs font-extrabold tracking-wide text-[#F5B041]">نظام خروج المغلوب</p>
             <h2 className="font-display mt-1 text-2xl font-extrabold text-white sm:text-3xl">
               جدول المباريات: من دور الـ 64 لحد النهائي
             </h2>
-            <p className="mt-1.5 text-sm text-[#98A3B3]">
+            <p className="mt-1.5 text-sm text-[#94A2B3]">
               تابع كل ماتش ومن اللي هيتأهل للدور اللي بعده لحد الماتش النهائي.
             </p>
           </div>
@@ -178,7 +178,7 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
                 className="min-w-[104px] flex-1 rounded-xl border border-white/10 bg-[#13161B] px-3 py-2.5"
               >
                 <div className="text-xs font-bold text-white">{round.label}</div>
-                <div className="mt-1 text-[11px] font-semibold text-[#98A3B3] tabular-nums">
+                <div className="mt-1 text-[11px] font-semibold text-[#94A2B3] tabular-nums">
                   {formatArabicMatchCount(round.matchCount)}
                   {hasRealDraw ? ` · ${populatedCount} معلنة` : ''}
                 </div>
@@ -190,10 +190,10 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
         {!loading && !hasRealDraw && (
           <div
             data-testid="bracket-empty-notice"
-            className="mt-6 rounded-xl border border-[#1E5E40] bg-[#123C29] px-5 py-4 text-sm text-[#E5F4EC]"
+            className="mt-6 rounded-xl border border-[#2A3646] bg-[#171F29] px-5 py-4 text-sm text-[#C9D3DF]"
           >
             <p className="font-display text-base font-bold text-white">القرعة لسه متعملتش</p>
-            <p className="mt-1 text-xs leading-relaxed text-[#C6E4D3]">
+            <p className="mt-1 text-xs leading-relaxed text-[#C9D3DF]">
               جدول المباريات الكامل من دور الـ 64 لحد النهائي جاهز تحت — وأول ما القرعة تتعمل
               هتظهر أسماء اللاعبين والنتائج هنا على طول.
             </p>
@@ -216,8 +216,8 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
                 onClick={() => setActiveRegion(tab.id)}
                 className={`min-h-[42px] rounded-lg px-3 py-2 text-xs font-extrabold whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'bg-[#F5B041] text-[#0B0D10]'
-                    : 'text-[#B8C2D1] hover:bg-white/5 hover:text-white'
+                    ? 'bg-[#F5B041] text-[#0B0F14]'
+                    : 'text-[#94A2B3] hover:bg-white/5 hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -230,13 +230,13 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
         <div className="mt-5 rounded-2xl border border-white/10 bg-[#0E1116] p-4 sm:p-6">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 text-xs">
             <span className="font-bold text-white">{activeRegionMeta.subtitle}</span>
-            <span className="text-[#8E99AA]">
+            <span className="text-[#94A2B3]">
               اسحب بالجنب عشان تتابع طريق التأهل من اليمين للشمال ←
             </span>
           </div>
 
           {loading ? (
-            <div className="py-16 text-center text-sm text-[#98A3B3]">
+            <div className="py-16 text-center text-sm text-[#94A2B3]">
               جاري تحميل جدول المباريات...
             </div>
           ) : (
@@ -245,9 +245,9 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
               <div className="space-y-8 sm:hidden">
                 {columns.map((col) => (
                   <section key={`mobile-${col.round}`}>
-                    <div className="mb-3 flex items-baseline justify-between border-b-2 border-[#1E5E40] pb-2">
+                    <div className="mb-3 flex items-baseline justify-between border-b-2 border-[#2A3646] pb-2">
                       <h3 className="font-display text-base font-extrabold text-white">{col.title}</h3>
-                      <span className="text-xs font-semibold text-[#98A3B3] tabular-nums">
+                      <span className="text-xs font-semibold text-[#94A2B3] tabular-nums">
                         {formatArabicMatchCount(col.slots.length)}
                       </span>
                     </div>
@@ -278,9 +278,9 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
                             key={slot.code}
                             className="overflow-hidden rounded-xl border border-white/10 bg-[#13161B]"
                           >
-                            <div className="flex items-center justify-between border-b border-white/8 bg-[#0E1116] px-3 py-2 text-xs font-bold text-[#98A3B3]">
+                            <div className="flex items-center justify-between border-b border-white/8 bg-[#0E1116] px-3 py-2 text-xs font-bold text-[#94A2B3]">
                               <span className="tabular-nums">{slot.code}</span>
-                              <span className="text-[#7E8A9B]">
+                              <span className="text-[#94A2B3]">
                                 {slot.feedsIntoCode
                                   ? `المتأهل ← ${slot.feedsIntoCode}`
                                   : 'تتويج البطل'}
@@ -291,16 +291,16 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
                                 key={row.key}
                                 className={`flex items-center justify-between gap-3 px-3 py-2.5 text-sm ${
                                   rowIndex === 0 ? 'border-b border-white/8' : ''
-                                } ${row.won ? 'bg-[#123C29]/65 font-extrabold text-[#F5B041]' : ''}`}
+                                } ${row.won ? 'bg-[#171F29]/65 font-extrabold text-[#F5B041]' : ''}`}
                               >
                                 <span
                                   className={`truncate ${
-                                    row.isReal ? 'font-bold text-white' : 'text-[#6D7788]'
+                                    row.isReal ? 'font-bold text-white' : 'text-[#94A2B3]'
                                   }`}
                                 >
                                   {row.name}
                                 </span>
-                                <span className="font-brand text-base font-bold text-[#C6CED9] tabular-nums">
+                                <span className="font-brand text-base font-bold text-[#C9D3DF] tabular-nums">
                                   {row.score !== null && row.score !== undefined ? row.score : '—'}
                                 </span>
                               </div>
@@ -322,7 +322,7 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
                   const isLastColumn = colIndex === columns.length - 1;
                   return (
                     <div key={col.round} className="flex flex-col">
-                      <div className="mb-4 w-[232px] border-b-2 border-[#1E5E40] pb-2 text-center font-display text-sm font-extrabold text-white">
+                      <div className="mb-4 w-[232px] border-b-2 border-[#2A3646] pb-2 text-center font-display text-sm font-extrabold text-white">
                         {col.title}
                       </div>
 
@@ -343,16 +343,16 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
                                   aria-hidden="true"
                                   className="relative w-10 shrink-0 self-stretch"
                                 >
-                                  <span className="absolute right-0 top-1/2 h-[1px] w-5 bg-[#334155]" />
+                                  <span className="absolute right-0 top-1/2 h-[1px] w-5 bg-[#1A2230]" />
                                   <span
-                                    className={`absolute left-5 w-[1px] bg-[#334155] ${
+                                    className={`absolute left-5 w-[1px] bg-[#1A2230] ${
                                       isTopOfPair
                                         ? 'top-1/2 bottom-0'
                                         : 'top-0 bottom-1/2'
                                     }`}
                                   />
                                   {isTopOfPair && (
-                                    <span className="absolute left-0 -bottom-[0.5px] h-[1px] w-5 bg-[#334155]" />
+                                    <span className="absolute left-0 -bottom-[0.5px] h-[1px] w-5 bg-[#1A2230]" />
                                   )}
                                 </div>
                               )}
@@ -369,7 +369,7 @@ export function BracketSection({ matches, loading }: BracketSectionProps) {
           )}
 
           {activeRegion !== 'finals' && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-[#A3ADBC]">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-[#94A2B3]">
               <span>
                 الكسبان من الربع ده بيتأهل على طول لـ{' '}
                 <strong className="text-[#F5B041]">

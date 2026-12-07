@@ -112,31 +112,31 @@ export function RegistrationSection({
     : '';
 
   return (
-    <section id="register" className="border-b border-white/10 bg-[#0B0D10] py-16 sm:py-24">
+    <section id="register" className="border-b border-white/10 bg-[#0E141B] py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Right Column (7 cols): Quick Registration Form + Vodafone Cash */}
           <div className="rounded-2xl border border-white/10 bg-[#13161B] p-6 sm:p-8 lg:col-span-7">
             <div className="border-b border-white/10 pb-5">
-              <p className="text-xs font-extrabold tracking-wide text-[#B87D14]">التسجيل في البطولة</p>
+              <p className="text-xs font-extrabold tracking-wide text-[#F5B041]">التسجيل في البطولة</p>
               <h2 className="font-display mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">
                 سجّل اسمك واحجز مكانك
               </h2>
-              <p className="mt-2 text-sm text-[#9CA6B5]">
+              <p className="mt-2 text-sm text-[#94A2B3]">
                 اكتب اسمك الكامل ورقم الواتساب بس — رقم تليفونك بيكون سري ومبيظهرش لأي حد.
               </p>
             </div>
 
             {confirmation ? (
               <div className="mt-6 space-y-5" role="status" aria-live="polite">
-                <div className="flex items-start gap-3 rounded-xl border border-[#1E5E40] bg-[#123C29] p-4">
+                <div className="flex items-start gap-3 rounded-xl border border-[#2A3646] bg-[#171F29] p-4">
                   <CheckCircle2
-                    className="mt-0.5 h-5 w-5 shrink-0 text-[#4FD18B]"
+                    className="mt-0.5 h-5 w-5 shrink-0 text-[#F5B041]"
                     aria-hidden="true"
                   />
-                  <div className="text-sm leading-relaxed text-[#E6F4EC]">
+                  <div className="text-sm leading-relaxed text-[#C9D3DF]">
                     <p className="font-bold">تم تسجيلك بنجاح!</p>
-                    <p className="mt-1 text-xs text-[#C2E3D1]">
+                    <p className="mt-1 text-xs text-[#C9D3DF]">
                       البطولة: <strong className="text-white">{confirmation.tournamentTitle}</strong>{' '}
                       · اللاعب: <strong className="text-white">{confirmation.playerName}</strong> ·
                       رسوم الاشتراك:{' '}
@@ -147,8 +147,8 @@ export function RegistrationSection({
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-[#0B0D10] p-5">
-                  <p className="text-xs font-semibold text-[#9CA6B5]">
+                <div className="rounded-xl border border-white/10 bg-[#0E141B] p-5">
+                  <p className="text-xs font-semibold text-[#94A2B3]">
                     حوّل رسوم الاشتراك على فودافون كاش على الرقم ده:
                   </p>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -166,8 +166,8 @@ export function RegistrationSection({
                     >
                       {copied ? (
                         <>
-                          <Check className="h-4 w-4 text-[#2FA36B]" aria-hidden="true" />
-                          <span className="text-[#2FA36B]">تم النسخ</span>
+                          <Check className="h-4 w-4 text-[#F5B041]" aria-hidden="true" />
+                          <span className="text-[#F5B041]">تم النسخ</span>
                         </>
                       ) : (
                         <>
@@ -178,7 +178,7 @@ export function RegistrationSection({
                     </button>
                   </div>
 
-                  <div className="mt-4 flex items-start gap-2.5 border-t border-white/10 pt-3.5 text-xs leading-relaxed text-[#C6CED9]">
+                  <div className="mt-4 flex items-start gap-2.5 border-t border-white/10 pt-3.5 text-xs leading-relaxed text-[#C9D3DF]">
                     <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#F5B041]" aria-hidden="true" />
                     <p>
                       مكانك محجوز لمدة <strong className="text-white">30 دقيقة</strong> بس، ابعتلنا
@@ -193,7 +193,7 @@ export function RegistrationSection({
                     target="_blank"
                     rel="noopener noreferrer"
                     data-testid="whatsapp-confirm-link"
-                    className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#1E5E40] px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-[#25734F]"
+                    className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#2A3646] px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-[#25734F]"
                   >
                     <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
                     <span>ابعت صورة التحويل على واتساب</span>
@@ -202,7 +202,7 @@ export function RegistrationSection({
                   <button
                     type="button"
                     onClick={() => setConfirmation(null)}
-                    className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-white/15 bg-transparent px-5 py-3 text-sm font-bold text-[#C6CED9] transition-colors hover:border-white/35 hover:text-white"
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-white/15 bg-transparent px-5 py-3 text-sm font-bold text-[#C9D3DF] transition-colors hover:border-white/35 hover:text-white"
                   >
                     سجّل لاعب تاني
                   </button>
@@ -211,7 +211,7 @@ export function RegistrationSection({
             ) : (
               <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
                 {!loading && !canRegister && (
-                  <div className="rounded-xl border border-[#F5B041]/30 bg-[#1B1810] px-4 py-3.5 text-sm font-semibold text-[#F5C675]">
+                  <div className="rounded-xl border border-[#F5B041]/30 bg-[#1B1810] px-4 py-3.5 text-sm font-semibold text-[#F8CE8A]">
                     {!activeTournament
                       ? 'مفيش بطولة مفتوحة للتسجيل دلوقتي — أول ما البطولة تنزل هتقدر تسجّل من هنا على طول.'
                       : `التسجيل مقفول دلوقتي (${TOURNAMENT_STATUS_LABELS[activeTournament.status]}).`}
@@ -222,7 +222,7 @@ export function RegistrationSection({
                   <div>
                     <label
                       htmlFor="reg-tournament-select"
-                      className="mb-2 block text-sm font-bold text-[#E6ECF3]"
+                      className="mb-2 block text-sm font-bold text-[#F2F5F9]"
                     >
                       اختار البطولة
                     </label>
@@ -230,7 +230,7 @@ export function RegistrationSection({
                       id="reg-tournament-select"
                       value={activeTournament?.id ?? ''}
                       onChange={(e) => onSelectTournament(e.target.value)}
-                      className="min-h-[48px] w-full rounded-xl border border-white/15 bg-[#0B0D10] px-4 py-2.5 text-sm font-bold text-white focus:border-[#F5B041] focus:outline-none"
+                      className="min-h-[48px] w-full rounded-xl border border-white/15 bg-[#0E141B] px-4 py-2.5 text-sm font-bold text-white focus:border-[#F5B041] focus:outline-none"
                     >
                       {openTournaments.map((item) => (
                         <option key={item.id} value={item.id}>
@@ -244,7 +244,7 @@ export function RegistrationSection({
                 <div>
                   <label
                     htmlFor="reg-player-name"
-                    className="mb-2 block text-sm font-bold text-[#E6ECF3]"
+                    className="mb-2 block text-sm font-bold text-[#F2F5F9]"
                   >
                     اسمك الكامل
                   </label>
@@ -261,10 +261,10 @@ export function RegistrationSection({
                     }}
                     placeholder="مثال: أحمد سامي محمود"
                     autoComplete="name"
-                    className="min-h-[48px] w-full rounded-xl border border-white/15 bg-[#0B0D10] px-4 py-2.5 text-sm text-white placeholder:text-[#667082] focus:border-[#F5B041] focus:outline-none disabled:opacity-50"
+                    className="min-h-[48px] w-full rounded-xl border border-white/15 bg-[#0E141B] px-4 py-2.5 text-sm text-white placeholder:text-[#94A2B3] focus:border-[#F5B041] focus:outline-none disabled:opacity-50"
                   />
                   {errors.playerName && (
-                    <p role="alert" className="mt-1.5 text-xs font-semibold text-[#E57373]">
+                    <p role="alert" className="mt-1.5 text-xs font-semibold text-[#EF6B6B]">
                       {errors.playerName}
                     </p>
                   )}
@@ -273,7 +273,7 @@ export function RegistrationSection({
                 <div>
                   <label
                     htmlFor="reg-whatsapp"
-                    className="mb-2 block text-sm font-bold text-[#E6ECF3]"
+                    className="mb-2 block text-sm font-bold text-[#F2F5F9]"
                   >
                     رقم الواتساب (للتواصل وتأكيد حجزك بس)
                   </label>
@@ -292,20 +292,20 @@ export function RegistrationSection({
                     }}
                     placeholder="01060291032"
                     autoComplete="tel"
-                    className="min-h-[48px] w-full rounded-xl border border-white/15 bg-[#0B0D10] px-4 py-2.5 text-left text-sm text-white tabular-nums placeholder:text-[#667082] focus:border-[#F5B041] focus:outline-none disabled:opacity-50"
+                    className="min-h-[48px] w-full rounded-xl border border-white/15 bg-[#0E141B] px-4 py-2.5 text-left text-sm text-white tabular-nums placeholder:text-[#94A2B3] focus:border-[#F5B041] focus:outline-none disabled:opacity-50"
                   />
                   {errors.whatsapp && (
-                    <p role="alert" className="mt-1.5 text-xs font-semibold text-[#E57373]">
+                    <p role="alert" className="mt-1.5 text-xs font-semibold text-[#EF6B6B]">
                       {errors.whatsapp}
                     </p>
                   )}
                 </div>
 
                 {/* Always-visible Vodafone Cash info box with working Copy button */}
-                <div className="rounded-xl border border-[#1E5E40]/60 bg-[#0E1813] p-4">
+                <div className="rounded-xl border border-[#2A3646]/60 bg-[#0E141B] p-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="text-xs font-bold text-[#A5B8AE]">
+                      <p className="text-xs font-bold text-[#94A2B3]">
                         الدفع عبر فودافون كاش لتأكيد الحجز:
                       </p>
                       <p
@@ -324,8 +324,8 @@ export function RegistrationSection({
                     >
                       {copied ? (
                         <>
-                          <Check className="h-4 w-4 text-[#2FA36B]" aria-hidden="true" />
-                          <span className="text-[#2FA36B]">تم النسخ</span>
+                          <Check className="h-4 w-4 text-[#F5B041]" aria-hidden="true" />
+                          <span className="text-[#F5B041]">تم النسخ</span>
                         </>
                       ) : (
                         <>
@@ -340,7 +340,7 @@ export function RegistrationSection({
                 {submitError && (
                   <p
                     role="alert"
-                    className="rounded-xl border border-[#D9534F]/40 bg-[#1B1214] px-4 py-3 text-xs font-semibold text-[#F4B4B2]"
+                    className="rounded-xl border border-[#D9534F]/40 bg-[#1B1214] px-4 py-3 text-xs font-semibold text-[#F3A3A3]"
                   >
                     {submitError}
                   </p>
@@ -352,8 +352,8 @@ export function RegistrationSection({
                     disabled={!canRegister || submitting}
                     className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-extrabold transition-colors ${
                       canRegister && !submitting
-                        ? 'bg-[#F5B041] text-[#111827] hover:bg-[#E5A032]'
-                        : 'cursor-not-allowed bg-[#EEF2F7] text-[#94A3B8] dark:bg-[#232A33] dark:text-[#8A94A3]'
+                        ? 'bg-[#F5B041] text-[#F2F5F9] hover:bg-[#E5A032]'
+                        : 'cursor-not-allowed bg-[#0E141B] text-[#94A2B3] dark:bg-[#232A33] dark:text-[#94A2B3]'
                     }`}
                   >
                     {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
@@ -373,7 +373,7 @@ export function RegistrationSection({
           {/* Left Column (5 cols): Rules & Billiards Visual */}
           <div id="rules" className="space-y-6 lg:col-span-5">
             <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#13161B]">
-              <div className="aspect-[4/3] w-full overflow-hidden bg-[#123C29]">
+              <div className="aspect-[4/3] w-full overflow-hidden bg-[#171F29]">
                 {!chalkImgError ? (
                   <img loading="lazy" decoding="async"
                     src={BILLIARDS_IMAGES.chalkCue}
@@ -383,7 +383,7 @@ export function RegistrationSection({
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-[#123C29] text-sm font-bold text-[#DCECE3]">
+                  <div className="flex h-full w-full items-center justify-center bg-[#171F29] text-sm font-bold text-[#C9D3DF]">
                     قوانين البطولات
                   </div>
                 )}
@@ -404,7 +404,7 @@ export function RegistrationSection({
                       </span>
                       <h4 className="font-display text-base font-bold text-white">{rule.title}</h4>
                     </div>
-                    <p className="mt-1.5 pr-7 text-xs leading-relaxed text-[#9CA6B5]">
+                    <p className="mt-1.5 pr-7 text-xs leading-relaxed text-[#94A2B3]">
                       {rule.description}
                     </p>
                   </div>

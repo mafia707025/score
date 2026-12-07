@@ -1,61 +1,47 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ============================================================
+   SCORE — Arena design system (dark, premium, one accent)
+   Canvas #080C11 · Surface #11161E · Hairline #222C3A
+   Text #F2F5F9 · Muted #94A2B3 · Accent gold #F5B041
+   ============================================================ */
+
 @theme {
-  --color-obsidian: #F6F8FB;
-  --color-surface: #FFFFFF;
-  --color-surface-elevated: #FFFFFF;
-  --color-felt: #123C29;
-  --color-felt-light: #1E5E40;
-  --color-felt-accent: #2FA36B;
-  --color-gold: #F5B041;
-  --color-gold-hover: #E5A032;
-  --color-ink: #0F172A;
-  --color-ink-muted: #475569;
+  --color-canvas: #080c11;
+  --color-surface: #11161e;
+  --color-surface-2: #171f29;
+  --color-hairline: #222c3a;
+  --color-ink: #f2f5f9;
+  --color-muted: #94a2b3;
+  --color-gold: #f5b041;
+  --color-gold-hover: #e5a032;
+  --color-gold-ink: #0b0f14;
+  --color-danger: #ef6b6b;
   --font-display: "Changa", "Cairo", sans-serif;
   --font-sans: "Cairo", system-ui, -apple-system, sans-serif;
   --font-brand: "Barlow Condensed", "Changa", sans-serif;
 }
 
-.dark {
-  --color-obsidian: #0B0D10;
-  --color-surface: #13161B;
-  --color-surface-elevated: #181C22;
-  --color-felt: #123C29;
-  --color-felt-light: #1E5E40;
-  --color-felt-accent: #2FA36B;
-  --color-gold: #F5B041;
-  --color-gold-hover: #E5A032;
-  --color-ink: #F1F3F5;
-  --color-ink-muted: #9AA3AD;
-}
-
 @layer base {
   html {
     font-family: "Cairo", system-ui, -apple-system, sans-serif;
-    background-color: #F6F8FB;
-    color: #0F172A;
-    color-scheme: light;
-    scroll-behavior: smooth;
-    /* يمنع الهيدر الثابت من تغطية أول القسم عند الانتقال بالروابط */
-    scroll-padding-top: 5.5rem;
-  }
-
-  html.dark {
-    background-color: #0B0D10;
-    color: #F3F5F7;
+    background-color: #080c11;
+    color: #f2f5f9;
     color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    overflow-x: hidden;
+    max-width: 100%;
   }
 
   body {
-    background-color: #F6F8FB;
-    color: #0F172A;
+    background-color: #080c11;
+    color: #f2f5f9;
     overflow-x: hidden;
-  }
-
-  html.dark body {
-    background-color: #0B0D10;
-    color: #F3F5F7;
+    max-width: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1,
@@ -63,6 +49,12 @@
   h3,
   h4 {
     font-family: "Changa", "Cairo", sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background-color: rgba(245, 176, 65, 0.28);
+    color: #f2f5f9;
   }
 
   button:not(:disabled),
@@ -73,7 +65,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #F5B041;
+    outline: 2px solid #f5b041;
     outline-offset: 2px;
   }
 }
@@ -90,494 +82,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* تصميم الإدارة الفاتح: قلب الأسطح الداكنة المكتوبة بقيم ثابتة إلى أبيض فاتح */
-[class*="bg-[#0B0D10]"] {
-  background-color: #F6F8FB;
-}
-[class*="bg-[#12161B]"] {
-  background-color: #FFFFFF;
-}
-[class*="bg-[#13161B]"] {
-  background-color: #FFFFFF;
-}
-[class*="bg-[#181C22]"] {
-  background-color: #FFFFFF;
-}
-[class*="bg-[#1E242B]"] {
-  background-color: #F1F5F9;
-}
-[class*="bg-[#0B1912]"] {
-  background-color: #FFFFFF;
-}
-[class*="bg-[#0E1813]"] {
-  background-color: #FFFFFF;
-}
-[class*="bg-[#12261C]"] {
-  background-color: #F1F5F9;
-}
-[class*="bg-[#162C21]"] {
-  background-color: #E2E8F0;
-}
-[class*="bg-[#123322]"] {
-  background-color: #FEF3C7;
-}
-[class*="bg-[#112319]"] {
-  background-color: #E6F4EC;
-}
-[class*="bg-[#152E21]"] {
-  background-color: #DCECE3;
-}
-[class*="bg-[#153D29]"] {
-  background-color: #DCECE3;
-}
-[class*="bg-[#0D1611]"] {
-  background-color: #F1F5F9;
-}
-[class*="bg-[#123C29]"] {
-  background-color: #E6F4EC;
-}
-[class*="bg-[#1B1810]"] {
-  background-color: #FEF3C7;
-}
-[class*="bg-[#1B1214]"] {
-  background-color: #FDECEC;
-}
-[class*="bg-[#1A212B]"] {
-  background-color: #FFFFFF;
-}
-[class*="bg-[#0E1116]"] {
-  background-color: #FFFFFF;
-}
-[class*="bg-[#16191F]"] {
-  background-color: #FFFFFF;
-}
-[class*="bg-white/10"] {
-  background-color: #E2E8F0;
-}
-[class*="bg-white/5"] {
-  background-color: #F1F5F9;
-}
-[class*="text-[#F1F3F5]"] {
-  color: #0F172A;
-}
-[class*="text-[#C7CDD3]"] {
-  color: #475569;
-}
-[class*="text-[#9AA3AD]"] {
-  color: #64748B;
-}
-[class*="text-white"] {
-  color: #0F172A;
-}
-[class*="text-white/25"] {
-  color: #94A3B8;
-}
-[class*="text-[#D2DDD6]"] {
-  color: #334155;
-}
-[class*="text-[#E5ECE8]"] {
-  color: #0F172A;
-}
-[class*="text-[#E6EFE9]"] {
-  color: #334155;
-}
-[class*="text-[#C6D4CC]"] {
-  color: #475569;
-}
-[class*="text-[#A5B8AE]"] {
-  color: #64748B;
-}
-[class*="text-[#C2D0C8]"] {
-  color: #475569;
-}
-[class*="text-[#9FB3A8]"] {
-  color: #64748B;
-}
-[class*="text-[#9CB2A5]"] {
-  color: #64748B;
-}
-[class*="text-[#B8C2D1]"] {
-  color: #64748B;
-}
-[class*="text-[#9CA6B5]"] {
-  color: #64748B;
-}
-[class*="text-[#8E99AA]"] {
-  color: #64748B;
-}
-[class*="text-[#5C6675]"] {
-  color: #475569;
-}
-[class*="text-[#6D7788]"] {
-  color: #64748B;
-}
-[class*="text-[#788294]"] {
-  color: #64748B;
-}
-[class*="text-[#C6CED9]"] {
-  color: #64748B;
-}
-[class*="text-[#667082]"] {
-  color: #64748B;
-}
-[class*="text-[#F4E7C8]"] {
-  color: #92400E;
-}
-[class*="text-[#98A3B3]"] {
-  color: #64748B;
-}
-[class*="text-[#A3ADBC]"] {
-  color: #64748B;
-}
-[class*="text-[#7E8A9B]"] {
-  color: #64748B;
-}
-[class*="text-[#6B7482]"] {
-  color: #64748B;
-}
-[class*="text-[#556070]"] {
-  color: #475569;
-}
-[class*="text-[#3C4654]"] {
-  color: #334155;
-}
-[class*="text-[#E6ECF3]"] {
-  color: #0F172A;
-}
-[class*="text-[#E6F4EC]"] {
-  color: #14532D;
-}
-[class*="text-[#C2E3D1]"] {
-  color: #166534;
-}
-[class*="text-[#DCECE3]"] {
-  color: #14532D;
-}
-[class*="text-[#F5C675]"] {
-  color: #92400E;
-}
-[class*="text-[#F4B4B2]"] {
-  color: #B91C1C;
-}
-[class*="border-[#1E242B]"] {
-  border-color: #E2E8F0;
-}
-[class*="border-[#262C34]"] {
-  border-color: #E2E8F0;
-}
-[class*="border-[#1E5E40]"] {
-  border-color: #BFE3CF;
-}
-[class*="border-white/10"] {
-  border-color: #E2E8F0;
-}
-[class*="border-white/12"] {
-  border-color: #E2E8F0;
-}
-[class*="border-white/15"] {
-  border-color: #CBD5E1;
-}
-[class*="border-white/35"] {
-  border-color: #CBD5E1;
-}
-[class*="border-white/8"] {
-  border-color: #E2E8F0;
-}
-[class*="divide-white/10"] {
-  border-color: #E2E8F0;
-}
-
-/* الوضع الليلي: رجّع الألوان الداكنة الأصلية */
-.dark [class*="bg-[#0B0D10]"] {
-  background-color: #0B0D10;
-}
-.dark [class*="bg-[#12161B]"] {
-  background-color: #12161B;
-}
-.dark [class*="bg-[#13161B]"] {
-  background-color: #13161B;
-}
-.dark [class*="bg-[#181C22]"] {
-  background-color: #181C22;
-}
-.dark [class*="bg-[#1E242B]"] {
-  background-color: #1E242B;
-}
-.dark [class*="bg-[#0B1912]"] {
-  background-color: #0B1912;
-}
-.dark [class*="bg-[#0E1813]"] {
-  background-color: #0E1813;
-}
-.dark [class*="bg-[#12261C]"] {
-  background-color: #12261C;
-}
-.dark [class*="bg-[#162C21]"] {
-  background-color: #162C21;
-}
-.dark [class*="bg-[#123322]"] {
-  background-color: #123322;
-}
-.dark [class*="bg-[#112319]"] {
-  background-color: #112319;
-}
-.dark [class*="bg-[#152E21]"] {
-  background-color: #152E21;
-}
-.dark [class*="bg-[#153D29]"] {
-  background-color: #153D29;
-}
-.dark [class*="bg-[#0D1611]"] {
-  background-color: #0D1611;
-}
-.dark [class*="bg-[#123C29]"] {
-  background-color: #123C29;
-}
-.dark [class*="bg-[#1B1810]"] {
-  background-color: #1B1810;
-}
-.dark [class*="bg-[#1B1214]"] {
-  background-color: #1B1214;
-}
-.dark [class*="bg-[#1A212B]"] {
-  background-color: #1A212B;
-}
-.dark [class*="bg-[#0E1116]"] {
-  background-color: #0E1116;
-}
-.dark [class*="bg-[#16191F]"] {
-  background-color: #16191F;
-}
-.dark [class*="bg-white/10"] {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-.dark [class*="bg-white/5"] {
-  background-color: rgba(255, 255, 255, 0.05);
-}
-.dark [class*="text-[#F1F3F5]"] {
-  color: #F1F3F5;
-}
-.dark [class*="text-[#C7CDD3]"] {
-  color: #C7CDD3;
-}
-.dark [class*="text-[#9AA3AD]"] {
-  color: #9AA3AD;
-}
-.dark [class*="text-white"] {
-  color: #FFFFFF;
-}
-.dark [class*="text-white/25"] {
-  color: rgba(255, 255, 255, 0.25);
-}
-.dark [class*="text-[#D2DDD6]"] {
-  color: #D2DDD6;
-}
-.dark [class*="text-[#E5ECE8]"] {
-  color: #E5ECE8;
-}
-.dark [class*="text-[#E6EFE9]"] {
-  color: #E6EFE9;
-}
-.dark [class*="text-[#C6D4CC]"] {
-  color: #C6D4CC;
-}
-.dark [class*="text-[#A5B8AE]"] {
-  color: #A5B8AE;
-}
-.dark [class*="text-[#C2D0C8]"] {
-  color: #C2D0C8;
-}
-.dark [class*="text-[#9FB3A8]"] {
-  color: #9FB3A8;
-}
-.dark [class*="text-[#9CB2A5]"] {
-  color: #9CB2A5;
-}
-.dark [class*="text-[#B8C2D1]"] {
-  color: #B8C2D1;
-}
-.dark [class*="text-[#9CA6B5]"] {
-  color: #9CA6B5;
-}
-.dark [class*="text-[#8E99AA]"] {
-  color: #8E99AA;
-}
-.dark [class*="text-[#5C6675]"] {
-  color: #9CA6B5;
-}
-.dark [class*="text-[#6D7788]"] {
-  color: #6D7788;
-}
-.dark [class*="text-[#788294]"] {
-  color: #788294;
-}
-.dark [class*="text-[#C6CED9]"] {
-  color: #C6CED9;
-}
-.dark [class*="text-[#667082]"] {
-  color: #667082;
-}
-.dark [class*="text-[#F4E7C8]"] {
-  color: #F4E7C8;
-}
-.dark [class*="text-[#98A3B3]"] {
-  color: #98A3B3;
-}
-.dark [class*="text-[#A3ADBC]"] {
-  color: #A3ADBC;
-}
-.dark [class*="text-[#7E8A9B]"] {
-  color: #7E8A9B;
-}
-.dark [class*="text-[#6B7482]"] {
-  color: #8E99AA;
-}
-.dark [class*="text-[#556070]"] {
-  color: #9CA6B5;
-}
-.dark [class*="text-[#3C4654]"] {
-  color: #C6CED9;
-}
-.dark [class*="text-[#E6ECF3]"] {
-  color: #E6ECF3;
-}
-.dark [class*="text-[#E6F4EC]"] {
-  color: #E6F4EC;
-}
-.dark [class*="text-[#C2E3D1]"] {
-  color: #C2E3D1;
-}
-.dark [class*="text-[#DCECE3]"] {
-  color: #DCECE3;
-}
-.dark [class*="text-[#F5C675]"] {
-  color: #F5C675;
-}
-.dark [class*="text-[#F4B4B2]"] {
-  color: #F4B4B2;
-}
-.dark [class*="border-[#1E242B]"] {
-  border-color: #1E242B;
-}
-.dark [class*="border-[#262C34]"] {
-  border-color: #262C34;
-}
-.dark [class*="border-[#1E5E40]"] {
-  border-color: #1E5E40;
-}
-.dark [class*="border-white/10"] {
-  border-color: rgba(255, 255, 255, 0.1);
-}
-.dark [class*="border-white/12"] {
-  border-color: rgba(255, 255, 255, 0.12);
-}
-.dark [class*="border-white/15"] {
-  border-color: rgba(255, 255, 255, 0.15);
-}
-.dark [class*="border-white/35"] {
-  border-color: rgba(255, 255, 255, 0.35);
-}
-.dark [class*="border-white/8"] {
-  border-color: rgba(255, 255, 255, 0.08);
-}
-.dark [class*="divide-white/10"] {
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-/* الوضع الليلي للأقسام الفاتحة أصلاً (بطولات قادمة وكروتها) */
-.dark [class*="bg-[#F7F8FA]"] {
-  background-color: #0B0D10;
-}
-.dark .bg-white {
-  background-color: #13161B;
-}
-.dark [class*="bg-[#F6F8FB]"] {
-  background-color: #0B0D10;
-}
-.dark [class*="bg-[#EAECEF]"] {
-  background-color: #1E242B;
-}
-.dark [class*="border-[#E2E6EC]"] {
-  border-color: #262C34;
-}
-.dark [class*="border-[#ECEFF4]"] {
-  border-color: #262C34;
-}
-.dark [class*="text-[#0B0D10]"] {
-  color: #F1F3F5;
-}
-.dark [class*="text-[#0F172A]"] {
-  color: #F1F3F5;
-}
-.dark [class*="text-[#1A212B]"] {
-  color: #F1F3F5;
-}
-.dark [class*="text-[#123C29]"] {
-  color: #4FD18B;
-}
-.dark [class*="text-[#127A48]"] {
-  color: #4FD18B;
-}
-.dark [class*="text-[#C62828]"] {
-  color: #E57373;
-}
-.dark [class*="text-[#D48C14]"] {
-  color: #F5B041;
-}
-.dark [class*="text-[#B87D14]"] {
-  color: #F5B041;
-}
-
-/* الهيرو يفضل غامق زي لافتة رياضية حتى في الوضع الفاتح */
-.hero-dark [class*="text-white"] {
-  color: #FFFFFF;
-}
-.hero-dark [class*="text-[#F1F3F5]"] {
-  color: #F1F3F5;
-}
-.hero-dark [class*="text-[#E6EFE9]"] {
-  color: #E6EFE9;
-}
-.hero-dark [class*="text-[#C6D4CC]"] {
-  color: #C6D4CC;
-}
-.hero-dark [class*="text-[#9CB2A5]"] {
-  color: #9CB2A5;
-}
-.hero-dark [class*="text-[#F4E7C8]"] {
-  color: #F4E7C8;
-}
-.hero-dark [class*="text-[#98A3B3]"] {
-  color: #98A3B3;
-}
-.hero-dark [class*="bg-[#0B0D10]"] {
-  background-color: #0B0D10;
-}
-.hero-dark [class*="bg-[#112319]"] {
-  background-color: #112319;
-}
-.hero-dark [class*="bg-[#153D29]"] {
-  background-color: #153D29;
-}
-.hero-dark [class*="bg-[#152E21]"] {
-  background-color: #152E21;
-}
-.hero-dark [class*="bg-[#0D1611]"] {
-  background-color: #0D1611;
-}
-.hero-dark [class*="bg-[#123C29]"] {
-  background-color: #123C29;
-}
-.hero-dark [class*="bg-[#123322]"] {
-  background-color: #123322;
-}
-.hero-dark [class*="border-white/10"] {
-  border-color: rgba(255, 255, 255, 0.1);
-}
-.hero-dark [class*="border-white/12"] {
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
+/* ---------- Scrollbar ---------- */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -588,12 +93,8 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #2a3442;
   border-radius: 9999px;
-}
-
-html.dark ::-webkit-scrollbar-thumb {
-  background: #2D3644;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -610,81 +111,78 @@ html.dark ::-webkit-scrollbar-thumb {
   }
 }
 
-/* قراية أوضح على الموبايل: مفيش نص أصغر من 12px */
+/* ---------- Mobile legibility floor ---------- */
 .text-\[10px\],
 .text-\[11px\] {
   font-size: 12px;
   line-height: 1.2rem;
 }
 
-/* إيقاع رأسي أهدى للأقسام على الشاشات الكبيرة */
-@media (min-width: 1024px) {
-  main > section {
-    scroll-margin-top: 6rem;
-  }
-}
-
-/* مساحة لمس مريحة لأزرار التابات في الجدول */
-#bracket button {
-  min-height: 44px;
-}
-
-
-/* منع أي تمرير أفقي على مستوى الصفحة (كان بيسيب فراغ 25px شمال في RTL) */
-html {
-  overflow-x: hidden;
-  max-width: 100%;
-}
-
-body {
-  max-width: 100%;
-}
-
+/* ---------- Page-wide horizontal safety (RTL keeps a left strip) ---------- */
 #root,
 #root > div {
   overflow-x: clip;
   max-width: 100%;
 }
 
-/* سلّم طباعي أوضح: عناوين الأقسام تكبر على الشاشات الكبيرة */
+/* ---------- Section rhythm ---------- */
+main > section {
+  padding-block: clamp(3.25rem, 6vw, 5.5rem);
+}
+
+@media (min-width: 1024px) {
+  main > section {
+    scroll-margin-top: 6rem;
+  }
+}
+
 main section h2 {
-  font-size: clamp(1.5rem, 1.2vw + 1.1rem, 2.25rem);
-  line-height: 1.22;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.6rem, 1.1vw + 1.2rem, 2.4rem);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
 }
 
-/* الهيرو دايمًا بنص أبيض مهما كان الثيم */
-.hero-dark {
-  color: #FFFFFF;
-}
-
-/* علامة ذهبية قصيرة قبل عنوان كل قسم — إيقاع واحد في الصفحة كلها */
+/* Gold rule before every section eyebrow */
+main section p[class*="text-[#F5B041]"],
 main section p[class*="text-[#B87D14]"] {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
 }
 
+main section p[class*="text-[#F5B041]"]::before,
 main section p[class*="text-[#B87D14]"]::before {
   content: "";
   width: 18px;
   height: 2px;
   border-radius: 9999px;
-  background-color: #F5B041;
+  background-color: #f5b041;
 }
 
-/* رفع خفيف للكروت على الأجهزة اللي فيها ماوس */
+/* ---------- Card lift on pointer devices ---------- */
 @media (hover: hover) {
   main article,
   main li > a {
     transition:
-      transform 0.2s ease,
-      box-shadow 0.2s ease,
-      border-color 0.2s ease;
+      transform 0.22s ease,
+      box-shadow 0.22s ease,
+      border-color 0.22s ease;
   }
 
   main article:hover {
     transform: translateY(-2px);
-    box-shadow: 0 18px 40px -28px rgba(15, 23, 42, 0.45);
+    box-shadow: 0 22px 46px -30px rgba(0, 0, 0, 0.85);
   }
+}
+
+/* ---------- Touch targets in the bracket table ---------- */
+#bracket button {
+  min-height: 44px;
+}
+
+/* Hero keeps light text on its photo scrim */
+.hero-dark {
+  color: #ffffff;
 }
