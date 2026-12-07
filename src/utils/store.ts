@@ -43,18 +43,6 @@ export function classifyStoreItem(name: string | null): DigitalProduct {
   return { kind: 'voucher', amount: null, gameLabel: null };
 }
 
-/**
- * المنتجات الملموسة اللي اتشالت بأمر المالك (القفاز والطباشير).
- * الصفوف دي لسه موجودة في `store_items` بـ is_active=true، والتصنيف بالاسم
- * بيعتبرها "بلياردو" فبتطلع كأنها كاش داخل اللعبة — فالواجهة بتخفيها هنا
- * لحد ما تتمسح من الداتابيز (أو تتحوّل is_active=false).
- */
-const RETIRED_PHYSICAL_NAME_RE = /قفاز|طباشير/;
-
-export function isRetiredPhysicalItem(name: string | null): boolean {
-  return RETIRED_PHYSICAL_NAME_RE.test(name ?? '');
-}
-
 /** True when the product is game currency delivered in-game. */
 export function isGameCurrency(kind: DigitalKind): boolean {
   return kind === 'fc-mobile' || kind === 'pool';
