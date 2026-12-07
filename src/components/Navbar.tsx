@@ -93,7 +93,7 @@ export function Navbar({ tournaments, onNavigateSection, theme, onToggleTheme }:
             e.preventDefault();
             handleLinkClick('hero');
           }}
-          aria-label="MuRex — الرئيسية"
+          aria-label="SCORE — الرئيسية"
           className="shrink-0 focus-visible:rounded-sm"
         >
           <MuRexLaurelLogo />

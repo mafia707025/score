@@ -52,7 +52,7 @@ export function MuRexLaurelLogo() {
         dir="ltr"
         className="font-brand text-2xl font-extrabold tracking-wide text-white leading-none"
       >
-        Mu<span className="text-[#F5B041]">Rex</span>
+        SC<span className="text-[#F5B041]">ORE</span>
       </span>
     </div>
   );
