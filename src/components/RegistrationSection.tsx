@@ -128,7 +128,7 @@ export function RegistrationSection({
             </div>
 
             {confirmation ? (
-              <div className="mt-6 space-y-5">
+              <div className="mt-6 space-y-5" role="status" aria-live="polite">
                 <div className="flex items-start gap-3 rounded-xl border border-[#1E5E40] bg-[#123C29] p-4">
                   <CheckCircle2
                     className="mt-0.5 h-5 w-5 shrink-0 text-[#4FD18B]"
