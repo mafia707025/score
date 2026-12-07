@@ -5,6 +5,14 @@ export const BALANCE_BOOKING_ENABLED = true;
 export const VODAFONE_CASH_NUMBER = '01060291032';
 export const WHATSAPP_INTERNATIONAL_NUMBER = '201060291032';
 
+export function buildWhatsAppUrl(message: string): string {
+  return `https://wa.me/${WHATSAPP_INTERNATIONAL_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+export const WHATSAPP_TOPUP_URL = buildWhatsAppUrl(
+  'السلام عليكم، عايز أشحن رصيد في SCORE.',
+);
+
 export const WHATSAPP_DIRECT_URL = `https://wa.me/${WHATSAPP_INTERNATIONAL_NUMBER}?text=${encodeURIComponent(
   'السلام عليكم، عايز أستفسر عن بطولات SCORE في الفيوم.',
 )}`;

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, Clock, Loader2, LogIn, UserRound, Wallet } from 'lucide-react';
+import { CheckCircle2, Clock, Info, Loader2, LogIn, UserRound, Wallet } from 'lucide-react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
-import { BALANCE_BOOKING_ENABLED, WHATSAPP_DIRECT_URL } from '../data/constants';
+import { BALANCE_BOOKING_ENABLED, WHATSAPP_DIRECT_URL, WHATSAPP_TOPUP_URL } from '../data/constants';
 import type { TournamentItem } from '../types';
 import {
   isProfileComplete,
@@ -12,6 +12,8 @@ import {
 
 /** أقصى محاولة حجز كل 15 ثانية — حماية بسيطة من تكرار الضغط */
 const ATTEMPT_COOLDOWN_MS = 15000;
+
+type ErrorKind = 'error' | 'balance' | 'already';
 
 interface BookingSectionProps {
   tournaments: TournamentItem[];
@@ -50,7 +52,12 @@ export function BookingSection({
   const [teamName, setTeamName] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [done, setDone] = useState<{ newBalance: number | null; tournament: string } | null>(null);
+  const [errorKind, setErrorKind] = useState<ErrorKind>('error');
+  const [done, setDone] = useState<{
+    newBalance: number | null;
+    registrationId: string | null;
+    tournament: string;
+  } | null>(null);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(Date.now());
   const lastAttemptRef = useRef(0);
@@ -83,6 +90,7 @@ export function BookingSection({
     const nowMs = Date.now();
     if (nowMs - lastAttemptRef.current < ATTEMPT_COOLDOWN_MS) {
       setError('استنى شوية قبل ما تحاول تاني.');
+      setErrorKind('error');
       setCooldownUntil(lastAttemptRef.current + ATTEMPT_COOLDOWN_MS);
       setNow(nowMs);
       return;
@@ -101,9 +109,17 @@ export function BookingSection({
     lastAttemptRef.current = Date.now();
     try {
       const result = await registerWithBalance(current.id, teamName.trim() || profile?.fullName || '');
-      setDone({ newBalance: result.newBalance, tournament: current.title });
+      setDone({
+        newBalance: result.newBalance,
+        registrationId: result.registrationId,
+        tournament: current.title,
+      });
       onBooked(result);
     } catch (err) {
+      const name = err instanceof Error ? err.name : '';
+      setErrorKind(
+        name === 'InsufficientBalanceError' ? 'balance' : name === 'AlreadyRegisteredError' ? 'already' : 'error',
+      );
       setError(err instanceof Error ? err.message : 'الحجز مشتمش، حاول تاني.');
       setCooldownUntil(lastAttemptRef.current + ATTEMPT_COOLDOWN_MS);
       setNow(Date.now());
@@ -125,9 +141,7 @@ export function BookingSection({
             <div className="flex items-start gap-3 rounded-xl bg-[rgba(245,176,65,0.10)] p-4">
               <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#A86F0C]" aria-hidden="true" />
               <div>
-                <p className="text-sm font-extrabold text-[#0F172A]">
-                  الحجز أونلاين لسه بيتفعّل
-                </p>
+                <p className="text-sm font-extrabold text-[#0F172A]">الحجز أونلاين لسه بيتفعّل</p>
                 <p className="mt-1 text-sm leading-relaxed text-[#5C6B7F]">
                   دلوقتي مفيش أي خصم من رصيدك ولا أي حجز بيتأكد من الموقع. لحد ما يشتغل، احجز معانا
                   على واتساب والإدارة بتأكد مكانك.
@@ -173,6 +187,9 @@ export function BookingSection({
                 <p className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A]">
                   <LogIn className="h-4 w-4 text-[#F5B041]" aria-hidden="true" />
                   لازم تسجّل دخول الأول عشان تحجز.
+                </p>
+                <p className="text-sm text-[#5C6B7F]">
+                  الحجز باسمك من رصيدك، وبيتأكد على طول بعد ما تدفع.
                 </p>
                 <button type="button" onClick={onSignIn} className="btn-gold px-5 text-sm">
                   سجّل دخول
@@ -231,38 +248,93 @@ export function BookingSection({
                   />
                 </label>
 
-                {!canAfford && (
-                  <p className="rounded-xl bg-[#FDEEEE] px-4 py-3 text-sm font-bold text-[#D64545]">
-                    رصيدك مش كافي — اشحن رصيدك من الإدارة أو وكيل الشحن.
-                  </p>
-                )}
+                <div aria-live="polite" className="space-y-3">
+                  {!canAfford && (
+                    <div className="rounded-xl bg-[#FDEEEE] p-4">
+                      <p className="text-sm font-bold text-[#D64545]">رصيدك مش كافي — اشحن رصيدك الأول.</p>
+                      <a
+                        href={WHATSAPP_TOPUP_URL}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 inline-flex items-center gap-1 text-sm font-extrabold text-[#A86F0C] underline"
+                      >
+                        اشحن رصيدك على واتساب
+                      </a>
+                    </div>
+                  )}
 
-                {error && (
-                  <div className="rounded-xl bg-[#FDEEEE] px-4 py-3 text-sm font-bold text-[#D64545]">
-                    <p>{error}</p>
-                    <a
-                      href={WHATSAPP_DIRECT_URL}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-1 inline-block underline"
+                  {error && (
+                    <div
+                      className={`rounded-xl p-4 ${
+                        errorKind === 'already'
+                          ? 'bg-[#EEF2F7] text-[#0F172A]'
+                          : 'bg-[#FDEEEE] text-[#D64545]'
+                      }`}
                     >
-                      كلّمنا على واتساب
-                    </a>
-                  </div>
-                )}
+                      <p className="inline-flex items-start gap-2 text-sm font-bold">
+                        {errorKind === 'already' && (
+                          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                        )}
+                        {error}
+                      </p>
+                      {errorKind === 'balance' && (
+                        <a
+                          href={WHATSAPP_TOPUP_URL}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-2 inline-block text-sm font-extrabold underline"
+                        >
+                          اشحن رصيدك على واتساب
+                        </a>
+                      )}
+                      {errorKind === 'error' && (
+                        <a
+                          href={WHATSAPP_DIRECT_URL}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-2 inline-block text-sm font-extrabold underline"
+                        >
+                          كلّمنا على واتساب
+                        </a>
+                      )}
+                    </div>
+                  )}
 
-                {done && (
-                  <div className="rounded-xl border border-[rgba(245,176,65,0.4)] bg-[rgba(245,176,65,0.10)] p-4">
-                    <p className="inline-flex items-center gap-2 font-display text-base font-extrabold text-[#0F172A]">
-                      <CheckCircle2 className="h-5 w-5 text-[#1F8A5B]" aria-hidden="true" />
-                      تم حجز مكانك في {done.tournament}
-                    </p>
-                    <p className="mt-1 text-sm font-bold text-[#5C6B7F] tabular-nums">
-                      رصيدك بعد الحجز: {done.newBalance === null ? '—' : `${done.newBalance} جنيه`}
-                    </p>
-                  </div>
-                )}
+                  {done && (
+                    <div className="rounded-xl border border-[rgba(245,176,65,0.4)] bg-[rgba(245,176,65,0.10)] p-4">
+                      <p className="inline-flex items-center gap-2 font-display text-base font-extrabold text-[#0F172A]">
+                        <CheckCircle2 className="h-5 w-5 text-[#1F8A5B]" aria-hidden="true" />
+                        تم حجز مكانك في {done.tournament}
+                      </p>
+                      <p className="mt-1 text-sm font-bold text-[#5C6B7F] tabular-nums">
+                        رصيدك بعد الحجز: {done.newBalance === null ? '—' : `${done.newBalance} جنيه`}
+                      </p>
+                      {done.registrationId && (
+                        <p className="mt-0.5 text-xs font-bold text-[#5C6B7F]">
+                          رقم الحجز:{' '}
+                          <span className="font-brand text-sm tracking-wide text-[#0F172A]" dir="ltr">
+                            {done.registrationId.slice(0, 8).toUpperCase()}
+                          </span>
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          document.getElementById('progress')?.scrollIntoView({ behavior: 'smooth' })
+                        }
+                        className="btn-ghost mt-3 text-xs"
+                      >
+                        شوف ماتشاتك في «تقدمك»
+                      </button>
+                    </div>
+                  )}
+                </div>
 
+                <p className="text-xs font-semibold text-[#5C6B7F]">
+                  المبلغ بيتخصم من رصيدك على السيرفر، ومش بيتخصم تاني لو ضغطت مرتين.
+                </p>
+
+                {!done && (
                 <button
                   type="button"
                   onClick={() => void handleBook()}
@@ -280,6 +352,7 @@ export function BookingSection({
                     `احجز واخصم ${fee} جنيه`
                   )}
                 </button>
+                )}
               </div>
             )}
           </div>

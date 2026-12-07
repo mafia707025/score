@@ -33,6 +33,13 @@ export class BookingNotReadyError extends Error {
   }
 }
 
+export class AlreadyRegisteredError extends Error {
+  constructor() {
+    super('انت مسجل في البطولة دي بالفعل — مكانك محفوظ.');
+    this.name = 'AlreadyRegisteredError';
+  }
+}
+
 export class InsufficientBalanceError extends Error {
   constructor() {
     super('رصيدك مش كافي — اشحن رصيدك الأول.');
@@ -203,6 +210,14 @@ export async function registerWithBalance(
     const message = (error.message ?? '').toLowerCase();
     if (code === 'PGRST202' || code === '42883' || message.includes('could not find the function')) {
       throw new BookingNotReadyError();
+    }
+    if (
+      code === '23505' ||
+      message.includes('already') ||
+      message.includes('duplicate') ||
+      message.includes('مسجل')
+    ) {
+      throw new AlreadyRegisteredError();
     }
     if (message.includes('balance') || message.includes('رصيد') || code === '23514') {
       throw new InsufficientBalanceError();
