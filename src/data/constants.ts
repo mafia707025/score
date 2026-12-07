@@ -30,8 +30,8 @@ export const REGISTRATION_STATUS_LABELS = {
 } as const;
 
 export const ORDER_STATUS_LABELS = {
-  pending: 'مستني التوصيل',
-  delivered: 'تم التوصيل',
+  pending: 'مستني الشحن',
+  delivered: 'اتشحن',
   cancelled: 'ملغي',
 } as const;
 
